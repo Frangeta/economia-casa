@@ -603,6 +603,7 @@ function escucharMovimientos(){
 /* El estado de conexión se toma de la red real del navegador, no del origen del snapshot
    (Firestore sirve la caché en el primer snapshot aunque haya conexión). */
 function actualizarEstadoRed(){
+  if (UID && !configFiable){ bannerSync('No se pudo leer tu configuración de la nube ('+ERROR_CONFIG+'). Mientras tanto no se guarda ni se recategoriza nada automáticamente.'); return; }
   bannerSync(navigator.onLine ? '' : 'Sin conexión · usando datos locales, se sincronizará al reconectar');
 }
 window.addEventListener('online', actualizarEstadoRed);
@@ -628,9 +629,10 @@ function escucharConfig(){
 function bannerSync(txt){ const b=document.getElementById('sync'); b.textContent=txt; b.style.display=txt?'block':'none'; }
 
 let seedActualizada = false;
+let configFiable = false, ERROR_CONFIG = '';   // true solo si la configuración se leyó de verdad de Firestore
 async function cargarConfig(){
   // Config compartida vive en Firestore: config/categorias, config/reglas, config/meta
-  let cfgCat=null, cfgReg=null, cfgMeta=null, lecturaOk=false;
+  let cfgCat=null, cfgReg=null, cfgMeta=null, lecturaOk=false, errorConfig='';
   for (const k of Object.values(LS)) localStorage.removeItem(k); // copias antiguas en claro (incluían el IBAN)
   try {
     const [c,r,m] = await Promise.all([
@@ -640,7 +642,8 @@ async function cargarConfig(){
     if (r.exists) cfgReg = r.data().v;
     if (m.exists) cfgMeta = m.data().v;
     lecturaOk = true;
-  } catch(e){ console.error('cargarConfig: fallo leyendo Firestore (se usa la semilla, sin guardarla)', e); }
+  } catch(e){ console.error('cargarConfig: fallo leyendo Firestore (se usa la semilla, sin guardarla)', e); errorConfig = ERROR_CONFIG = e.code||e.message||'error'; }
+  configFiable = lecturaOk;
 
   CATS = cfgCat || SEED.categorias.map(c=>({...c}));
   REGLAS = cfgReg || JSON.parse(JSON.stringify(SEED.reglas));
@@ -677,9 +680,11 @@ async function cargarConfig(){
   // Si no se pudo leer la configuración (p. ej. primera apertura sin red), no se guarda la semilla:
   // sobrescribiría en la nube tus categorías y reglas reales.
   if (seedActualizada && lecturaOk) await guardarConfig();
-  if (!lecturaOk) bannerSync('No se pudo leer tu configuración de la nube. Se muestra la básica hasta que vuelva la conexión.');
+  if (!lecturaOk) bannerSync('No se pudo leer tu configuración de la nube ('+errorConfig+'). No se recategoriza nada hasta que se pueda leer.');
 }
 async function guardarConfig(){
+  // Nunca se sube una configuración que no se leyó de Firestore: pisaría tus categorías y reglas.
+  if (!configFiable){ console.warn('guardarConfig omitido: la configuración no se pudo leer de la nube'); return; }
   try {
     await Promise.all([
       FS.doc('config/categorias').set({v:CATS}),
@@ -2555,10 +2560,8 @@ async function cargarPrivados(files){
     META.privadosCargados = true;
     await guardarConfig();
     // recategoriza lo no manual con las nuevas reglas privadas
-    const afectados=[];
-    for (const x of MOVS){ if (x.via==='manual') continue; const antes=x.categoriaId; aplicarCategoria(x); if (x.categoriaId!==antes) afectados.push(x); }
-    if (afectados.length) await dbPutAll(afectados);
-    alert('Datos privados cargados y guardados en Firestore. '+afectados.length+' movimientos recategorizados.');
+    const n = configFiable ? await aplicarRecategorizacion(planRecategorizar().cambios, true) : 0;
+    alert('Datos privados cargados y guardados en Firestore. '+n+' movimientos recategorizados.');
     render();
   }catch(e){ alert('No se pudieron cargar: '+e.message); }
 }
@@ -2599,6 +2602,7 @@ async function restaurarBackup(files){
     MOVS = data.movimientos.map(m=>({...m, ym:m.fecha.slice(0,7)}));
     reindexMovs(); invalidarDatos();
     CATS = data.categorias; REGLAS = data.reglas; META = data.meta || META;
+    configFiable = true;                                // la copia trae una configuración completa
     nuevaEpoca();                                       // los demás dispositivos vaciarán su caché
     await guardarConfig();
     await dbPutAll(MOVS);
@@ -2620,11 +2624,37 @@ async function borrarTodo(){
   }catch(e){ alert('No se pudo borrar todo: '+e.message); }
   finally{ importando=false; if (UID && !escuchaMovs) escucharMovimientos(); render(); }
 }
+/* Recategorización masiva con red de seguridad: nunca se ejecuta con una configuración que no
+   viene de Firestore, y avisa si va a dejar movimientos sin categoría. */
+function planRecategorizar(){
+  const cambios = []; let pierden = 0;
+  for (const m of MOVS){
+    if (m.via==='manual') continue;
+    const r = categorizar(m, REGLAS), nueva = r ? r.cat : null;
+    if (nueva===m.categoriaId) continue;
+    if (!nueva && m.categoriaId) pierden++;
+    cambios.push(m);
+  }
+  return {cambios, pierden};
+}
+async function aplicarRecategorizacion(cambios, conservarSinRegla){
+  const out = [];
+  for (const m of cambios){
+    const antes = m.categoriaId, antesVia = m.via;
+    aplicarCategoria(m);
+    if (!m.categoriaId && antes && conservarSinRegla){ m.categoriaId = antes; m.via = antesVia; m.flujo = flujoDe(antes); continue; }
+    out.push(m);
+  }
+  if (out.length) await dbPutAll(out);
+  return out.length;
+}
 async function recategorizarTodo(){
-  const afectados=[];
-  for (const m of MOVS){ if (m.via==='manual') continue; const antes=m.categoriaId; aplicarCategoria(m); if(m.categoriaId!==antes) afectados.push(m); }
-  if (afectados.length) await dbPutAll(afectados);
-  alert(afectados.length+' movimientos han cambiado de categoría.');
+  if (!configFiable){ alert('No se ha podido leer tu configuración de la nube, así que no recategorizo nada. Revisa la conexión o los permisos y vuelve a abrir la app.'); return; }
+  const {cambios, pierden} = planRecategorizar();
+  let conservar = false;
+  if (pierden > 20) conservar = !confirm(`${pierden} movimientos se quedarían sin categoría porque ninguna regla los reconoce. ¿Dejarlos sin categoría? (Cancelar = mantener la que tienen)`);
+  const n = await aplicarRecategorizacion(cambios, conservar);
+  alert(n+' movimientos han cambiado de categoría.');
   render();
 }
 
@@ -2786,10 +2816,8 @@ AUTH.onAuthStateChanged(async user => {
     if (!(await comprobarEpoca())) return;
     MOVS = await cargarMovimientos(); reindexMovs(); invalidarDatos();
     render();                    // desde la caché del dispositivo (o descarga completa la primera vez)
-    if (seedActualizada && MOVS.length){
-      const afectados=[];
-      for (const m of MOVS){ if (m.via==='manual') continue; const antes=m.categoriaId; aplicarCategoria(m); if (m.categoriaId!==antes) afectados.push(m); }
-      if (afectados.length) await dbPutAll(afectados);
+    if (seedActualizada && configFiable && MOVS.length){
+      await aplicarRecategorizacion(planRecategorizar().cambios, true);
     }
     escucharMovimientos();       // sincronización en vivo, solo de lo modificado
     escucharConfig();
