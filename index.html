@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<!-- Política de seguridad: solo se ejecutan scripts de este dominio y de los CDN que usa la app,
+     y los datos solo pueden enviarse a los servicios de Google/Firebase. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com; manifest-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Economía de casa</title>
 <meta name="theme-color" content="#5B6EE8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,8 +17,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- SheetJS y Chart.js ya no se cargan al arrancar: se piden con cargarLib() al entrar en Importar,
+     Análisis o Saldo (~1 MB menos antes del primer pintado). -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -29,6 +32,7 @@
   --sombra:0 1px 3px rgba(27,31,42,.04), 0 6px 20px rgba(27,31,42,.05);
 }
 *{box-sizing:border-box} html,body{margin:0;padding:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.45;font-size:15px}
 #app{max-width:680px;margin:0 auto;min-height:100vh;padding-bottom:90px}
 .mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
@@ -90,7 +94,7 @@ main{padding:0 14px}
 .pill.rev{background:var(--plan-bg);color:var(--plan)}
 
 /* formularios */
-input[type=text],input[type=search],input[type=email],input[type=password],input[type=date],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;background:var(--card);color:var(--ink);font-family:inherit}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=date],input[type=number],select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink);font-family:inherit}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--marca);outline-offset:1px}
 .btn{display:inline-block;background:var(--marca);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -146,11 +150,11 @@ h2.seccion{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:18
 .pbar-cero{position:absolute;left:50%;top:-3px;width:1px;height:18px;background:var(--muted);transform:translateX(-50%);opacity:0.5}
 
 /* presupuesto */
-.presu-row{display:grid;grid-template-columns:1fr auto 88px 22px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.presu-row:first-of-type{border-top:none}
+.presu-row{display:grid;grid-template-columns:1fr auto 96px 36px;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.presu-row:first-of-type{border-top:none}
 .presu-nom{font-size:13px}
-.presu-input input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit}
+.presu-input input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit}
 .presu-input input.ajustado{border-color:var(--plan);background:var(--plan-bg);font-weight:600;color:var(--plan)}
-.presu-x{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;width:22px;text-align:center;padding:0}
+.presu-x{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;width:36px;height:36px;text-align:center;padding:0}
 
 /* slider simulador */
 input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:var(--line);border-radius:3px;outline:none}
@@ -189,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 #login p{color:var(--muted);font-size:13px;margin:0 0 20px}
 #login .campo{margin-bottom:12px}
 #login label{font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);display:block;margin-bottom:5px}
-#login input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:var(--bg)}
+#login input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:var(--bg)}
 #login .btn{width:100%;margin-top:6px;padding:13px}
 #login .err{color:var(--gasto);font-size:13px;margin-top:12px;min-height:18px}
 #sync{position:fixed;top:0;left:0;right:0;background:var(--plan);color:#fff;text-align:center;font-size:12px;padding:5px;z-index:40;display:none}
@@ -225,7 +229,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 <script id="core">
 /* ============ SEMILLA ============ */
-const SEED = {"schemaVersion": 1, "seedRev": 4, "categorias": [{"id": "hipoteca", "nombre": "Hipoteca", "grupo": "Vivienda", "tipo": "gasto", "planMes": 477.0, "metodoBase": "mediana"}, {"id": "comunidad", "nombre": "Comunidad", "grupo": "Vivienda", "tipo": "gasto", "planMes": 75.0, "metodoBase": "mediana"}, {"id": "suministros", "nombre": "Suministros (luz/agua/gas)", "grupo": "Vivienda", "tipo": "gasto", "planMes": 101.0, "metodoBase": "mediana"}, {"id": "mantenimiento", "nombre": "Mantenimiento hogar", "grupo": "Vivienda", "tipo": "gasto", "planMes": 74.0, "metodoBase": "mediana"}, {"id": "bricolaje", "nombre": "Bricolaje/Muebles/Menaje", "grupo": "Vivienda", "tipo": "gasto", "planMes": 18.0, "metodoBase": "mediana"}, {"id": "limpieza", "nombre": "Limpieza casa", "grupo": "Vivienda", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "telecom", "nombre": "Telecomunicaciones", "grupo": "Vivienda", "tipo": "gasto", "planMes": 89.0, "metodoBase": "mediana"}, {"id": "supermercado", "nombre": "Supermercado", "grupo": "Alimentación", "tipo": "gasto", "planMes": 1103.0, "metodoBase": "mediana"}, {"id": "restauracion", "nombre": "Restauración/Bares", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 533.0, "metodoBase": "mediana"}, {"id": "ocio_viajes", "nombre": "Ocio/Viajes", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 211.0, "metodoBase": "mediana"}, {"id": "ocio_activ", "nombre": "Ocio/Espectáculos/Actividades", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 18.0, "metodoBase": "mediana"}, {"id": "suscripciones", "nombre": "Suscripciones digitales", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 32.0, "metodoBase": "mediana"}, {"id": "combustible", "nombre": "Combustible/Transporte", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": 320.0, "metodoBase": "mediana"}, {"id": "prestamo_coche", "nombre": "Préstamo coche", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "coche_mant", "nombre": "Coche (mantenimiento/ITV)", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": 38.0, "metodoBase": "anualizado"}, {"id": "educacion", "nombre": "Educación/Actividades niños", "grupo": "Niños", "tipo": "gasto", "planMes": 316.0, "metodoBase": "mediana"}, {"id": "salud", "nombre": "Salud/Farmacia", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 239.0, "metodoBase": "mediana"}, {"id": "ropa", "nombre": "Ropa/Complementos", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 270.0, "metodoBase": "mediana"}, {"id": "estetica", "nombre": "Peluquería/Estética", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 57.0, "metodoBase": "mediana"}, {"id": "deporte", "nombre": "Deporte/Material", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 22.0, "metodoBase": "mediana"}, {"id": "online", "nombre": "Compras online", "grupo": "Compras", "tipo": "gasto", "planMes": 242.0, "metodoBase": "mediana"}, {"id": "electronica", "nombre": "Electrónica", "grupo": "Compras", "tipo": "gasto", "planMes": 2.0, "metodoBase": "anualizado"}, {"id": "regalos", "nombre": "Regalos/Familiares", "grupo": "Compras", "tipo": "gasto", "planMes": 40.0, "metodoBase": "mediana"}, {"id": "seguros", "nombre": "Seguros", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 121.0, "metodoBase": "anualizado"}, {"id": "impuestos", "nombre": "Impuestos/Tasas", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 16.0, "metodoBase": "mediana"}, {"id": "comisiones", "nombre": "Comisiones bancarias", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 9.0, "metodoBase": "anualizado"}, {"id": "prestamos", "nombre": "Otros préstamos", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "efectivo", "nombre": "Efectivo (cajero)", "grupo": "Efectivo", "tipo": "gasto", "planMes": 490.0, "metodoBase": "mediana"}, {"id": "mascotas", "nombre": "Mascotas", "grupo": "Otros", "tipo": "gasto", "planMes": 41.0, "metodoBase": "anualizado"}, {"id": "bizum_env", "nombre": "Bizum enviado (a revisar)", "grupo": "Otros", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "otros_gasto", "nombre": "Otros gastos", "grupo": "Otros", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "ahorro", "nombre": "Ahorro (traspaso propio)", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "traspasos", "nombre": "Traspaso cuentas propias", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "devoluciones", "nombre": "Devolución compra", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "nomina", "nombre": "Nómina", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "dev_tributaria", "nombre": "Devolución tributaria", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "bizum_rec", "nombre": "Bizum recibido", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "otros_ingresos", "nombre": "Otros ingresos", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}], "reglas": {"comercios": {"medeiros y cabell": "salud", "bugella y rubio s": "salud", "prestigiacom": "online", "alegria portomagn": "ocio_viajes", "ilusiona nassica": "regalos", "negrillo.es": "coche_mant", "sede_getafe": "impuestos", "virgo belleza": "estetica", "a la cazuela": "restauracion", "paypal *justeatsp": "restauracion", "paco araque": "ropa", "getafe cf taquill": "ocio_activ", "la trastienda de": "supermercado", "cuota t. debit 04000004tcv cuota tarjeta": "impuestos", "uned no regladas": "educacion", "naturenglish sl": "educacion", "dolce sira": "restauracion", "zara": "ropa", "0150-consum peãis": "supermercado", "pollos jj": "supermercado", "alimentacion y ba": "supermercado", "ilunion alcora": "restauracion", "beefcious getafe": "restauracion", "3 h mas dos decor": "bricolaje", "miravia.es": "regalos", "hug and clau isla": "ropa", "just eat spain, s": "restauracion", "joy sushi": "supermercado", "el corte ingles e": "ropa", "primark islazul": "ropa", "alimerka ribadese": "supermercado", "zara.com": "ropa", "kiwoko nassica": "mascotas", "maxidecor": "supermercado", "pepco 241024 geta": "ropa", "kamiãoko jatetxea": "restauracion", "dec getafe 3": "ropa", "puntfrank restaur": "restauracion", "talleres miguel": "combustible", "supercor express": "ropa", "molcajete y tejol": "restauracion", "openfamily getafe": "supermercado", "alimerka-gasoline": "supermercado", "cortefieles": "ropa", "libreria paris": "regalos", "nike es": "ropa", "madrid bravos": "ocio_activ", "women secret": "ropa", "bludecor": "supermercado", "paypal *madridthe": "ropa", "ocine x madrid": "ocio_viajes", "alicia salas herr": "regalos", "donde siempre": "restauracion", "tacita getafe": "restauracion", "conjuro sl": "ocio_activ", "freiduria maria": "restauracion", "padel nuestro": "ropa", "el aljibe": "restauracion", "iryob2c": "ocio_viajes", "s.c.a. virgen de": "supermercado", "loomisp*pipilacha": "restauracion", "drayza peãiscola": "ocio_viajes", "www cinesa es": "ocio_viajes", "el corte ingles g": "ropa", "la marsela": "restauracion", "emilio paris ante": "restauracion", "qwantic jump": "ocio_viajes", "hogar del jubilad": "restauracion", "mr ice & cream": "restauracion", "coreactividades formativas astercam s l a n.infant": "educacion", "miravia": "ropa", "paypal *glovo": "restauracion", "e.s. porcuna": "combustible", "yamaga": "restauracion", "lefties.com": "ropa", "paypal *timpers": "ropa", "granja miriam": "educacion", "vips isla azul ma": "restauracion", "paypal *dazn de": "suscripciones", "cedipsa e.s. loes": "combustible", "toledo entradas": "ocio_viajes", "la trasiega resta": "restauracion", "es vilagrassa": "combustible", "bk villaverde": "restauracion", "moventum clinic s": "salud", "ls madrid islazul": "ropa", "perfumeria primor": "ropa", "el rincon de tio": "restauracion", "areas sants estac": "restauracion", "global talent ser": "ocio_viajes", "mgp*wallapop s l": "online", "sinomil s.l": "combustible", "shein.com": "ropa", "cortefiel": "ropa", "slot4ever": "regalos", "kiosko de jesus": "restauracion", "quimoalar, s.l": "ropa", "crocantickets": "ocio_viajes", "vetusta rubio hos": "restauracion", "pasteleria elez": "restauracion", "new era cc getafe": "ropa", "compra entradas o": "ocio_viajes", "lobo flaco": "ropa", "zala ndo pay": "ropa", "carniceria jilico": "supermercado", "papajohns.es": "restauracion", "apartaments loli": "ocio_viajes", "parfois madrid c.": "ropa", "piojitos fuera ge": "salud", "midas sector 3": "combustible", "paypal *elcortein": "ropa", "masymas 36": "supermercado", "la surferita": "ocio_viajes", "textiles y non-fo": "ropa", "paypal *jimmy lio": "online", "getafe iniciativa": "combustible", "loteria el hada m": "efectivo", "el corte ingles": "ropa", "misako cc. islazu": "ropa", "express pxm paseo": "supermercado", "mucho mas": "restauracion", "carref getafe": "supermercado", "bk30652 john leno": "restauracion", "la verbena": "restauracion", "paypal *nike": "ropa", "sp kimoa spain": "ropa", "adidas getafe mbf": "ropa", "alimentacion y fr": "supermercado", "zara reduced": "ropa", "mundo electronica": "online", "la amistosina sl": "supermercado", "paypal *swatchgro": "online", "ayto madrid pago": "impuestos", "paypal *google go": "online", "telpark": "combustible", "sakura experience": "restauracion", "goiko c niza m": "restauracion", "isabel molina gom": "restauracion", "horizonte": "restauracion", "ultramarin": "restauracion", "rest la morenilla": "restauracion", "parkia arenal dig": "combustible", "sumo diverso sl": "restauracion", "tintoreria nines": "ropa", "decimas s.l.": "deporte", "zara espana s a": "ropa", "bagarciva sal": "combustible", "enver pote": "restauracion", "libreria lobo fla": "ocio_viajes", "springfield mixta": "ropa", "autopistas terras 04000015tcr operacion tarjeta": "combustible", "sublime x madrid": "restauracion", "decimas getafe 3": "deporte", "es benicarlo": "combustible", "gate gourmet spai": "supermercado", "mirador tupamaro": "restauracion", "foster's hollywoo 04000015tcr operacion tarjeta": "restauracion", "batra, slu": "combustible", "paypal *cortefiel": "ropa", "costello rio": "restauracion", "innovamoda": "ropa", "hostal del carme": "ocio_viajes", "carl's jr": "restauracion", "brief atocha": "restauracion", "cedipsa e.s. sans": "combustible", "karting pinto onl": "ocio_viajes", "variety oriental": "online", "carglass b v suc": "combustible", "el cafe del tren": "restauracion", "cocedero mariscos": "supermercado", "peu de via": "restauracion", "springfield-mixta": "ropa", "verdecora arroyoc": "bricolaje", "el obrador de goy": "restauracion", "bershka": "ropa", "castellana de aut 04000015tcr operacion tarjeta": "combustible", "vans": "deporte", "al fondo hay siti": "restauracion", "e.s. avda. sarria": "combustible", "rompeolas sidreri": "restauracion", "primark madrid -": "ropa", "citees madridccis": "ropa", "meditt23": "salud", "rent. la parrilla": "restauracion", "zapateria ideal": "ropa", "museo fernando al": "ocio_viajes", "dulce store": "restauracion", "nikepos_es": "ropa", "pepe jeans outlet": "ropa", "audio lain": "electronica", "sp bilbao esp": "ocio_viajes", "lefties": "ropa", "paypal *nintendo": "online", "marlossport sl": "deporte", "smash hiro": "restauracion", "sp colvin europe": "regalos", "d candela": "restauracion", "dekorazon isla az": "bricolaje", "eden plaza cafe": "restauracion", "cash fresh porcun": "supermercado", "servei de maquine": "combustible", "springfield": "ropa", "la iglesiona": "restauracion", "mountain art sl": "deporte", "pandora islazul": "ropa", "holiday inn barce": "restauracion", "loomisp*celestial": "online", "jesus yuste herna": "salud", "paypal *zara": "ropa", "vips nassica madr": "restauracion", "tulotero 04000163sio compra con bizum": "efectivo", "gran bazar": "ropa", "corepiscina aristos natac.infantil1d/s febrero24+m": "educacion", "akelarre sant cug": "restauracion", "paypal *papa john": "restauracion", "meson el labrador": "restauracion", "paypal *ticketmas": "online", "dni/pasaporte get": "impuestos", "u.s. la amistosin": "restauracion", "sp brownie": "ropa", "t530 lovit x madr": "restauracion", "basics princesa (": "ropa", "marmi serrat": "restauracion", "zara espaãa": "ropa", "relay ave santa j": "supermercado", "bazar asia porcun": "bricolaje", "paypal *playstati": "online", "runni pandora 3": "ropa", "cuevalinda": "restauracion", "mr. coffee and bu": "restauracion", "el rincon del qui": "restauracion", "paypal *alipay eu": "online", "parclick s.l.": "combustible", "sport isla azul d": "deporte", "dinamo educacion,": "educacion", "paypal *quimoalar": "online", "sopas hostelria 2": "restauracion", "bazar jun": "bricolaje", "tienda outlet las": "ropa", "privalia": "online", "l'ombra llibreria": "educacion", "monroebakes s.l.": "restauracion", "bebidas de calida": "supermercado", "el capricho s.l.": "restauracion", "cedipsa e.s. briv": "combustible", "wokinzao": "restauracion", "mr coffee & burge": "restauracion", "vips las rozas": "restauracion", "goog vibes only": "suscripciones", "lamford center": "ocio_viajes", "hawkers isla azul": "ropa", "dgt sanciones int": "impuestos", "karting museo fer": "ocio_viajes", "sumup *la casa d": "restauracion", "el corte ingles v": "ropa", "thermas griãon": "ocio_viajes", "thermas de grinon": "ocio_viajes", "e.s.mace s.l.": "combustible", "irish rover": "restauracion", "nuevo hogar": "bricolaje", "molica": "restauracion", "el albero": "restauracion", "bk villaverde 04000163sio compra con bizum": "restauracion", "los cazurros": "ocio_activ", "el capricho peãis": "restauracion", "marmi serrat sl": "restauracion", "bkt-mad-park-o-ca": "combustible", "e.s. porcuna, s.l": "combustible", "parabotika nutric": "salud", "getafe madrid cli": "salud", "aparcamiento j. b": "combustible", "stradivarius": "ropa", "prg retail group": "ropa", "el calamar": "restauracion", "crocs spain": "ropa", "eroski center alm": "supermercado", "ritualscosmetics": "estetica", "pasion por el pul": "restauracion", "cinesa getafe-nas": "ocio_viajes", "fish artisan": "restauracion", "yes te 1616": "restauracion", "le creuset las ro": "bricolaje", "la esquina tabern": "restauracion", "8.ocio 2025": "ocio_activ", "can vilamari": "restauracion", "pub santa maria": "restauracion", "admon.loter.11 04000163sio compra con bizum": "efectivo", "zapatos tangherin": "ropa", "athletic museoa-m": "ocio_viajes", "la bruja de oro": "efectivo", "admon.loter.11": "efectivo", "boston cc isla az": "ropa", "converse 8111": "deporte", "getafe2": "combustible", "e.s. way atalaya,": "combustible", "lagoberria restau": "restauracion", "deporticket.com": "ocio_activ", "paypal *colvin": "online", "kiwoko pet, s.l.u": "mascotas", "cafe bilbao": "restauracion", "ukvi etamob000005": "combustible", "vainilla": "restauracion", "c almazan": "restauracion", "katalo": "online", "marvelous": "ropa", "anca el mori": "restauracion", "fisioterapia los": "salud", "libreria vila": "educacion", "tacita boadilla": "restauracion", "getafe project": "ocio_activ", "the good burguer": "restauracion", "fleurop interflor": "regalos", "mc donald's madri": "restauracion", "masymas - 36": "supermercado", "area servicio la": "combustible", "woman secret": "ropa", "mango getafe 3": "ropa", "legends hospitali": "restauracion", "diverjump leganes": "ocio_activ", "forus getafe nort": "ocio_activ", "ilusiona diversia": "ocio_activ", "changke s storied": "restauracion", "outlet sambil": "ropa", "km0 deportes": "deporte", "comercial fruver": "supermercado", "diverland": "ocio_activ", "paypal *hennesmau": "online", "urbieta": "restauracion", "alehop 359 peãisc": "regalos", "ayto madrid depor": "ocio_activ", "primark parque su": "ropa", "la crema del ques": "restauracion", "mgp*vinted": "online", "playtomic.io d9ba": "ocio_activ", "playtomic.io a468": "ocio_activ", "playtomic.io 0063": "ocio_activ", "playtomic.io 48ab": "ocio_activ", "juguettos": "regalos", "paypal *armonias": "online", "la espiga de oro": "supermercado", "glovostore": "online", "the body shop sta": "estetica", "normal madrid": "bricolaje", "fcia.higinio mart": "salud", "alboroque 2.0": "restauracion", "ks floristeria": "regalos", "el hangar": "restauracion", "tabel la sport": "deporte", "licencia 10776": "impuestos", "primark rivas": "ropa", "licencia 3729": "impuestos", "salon de te neria": "restauracion", "legio vii": "restauracion", "6232 getafe": "combustible", "miniso x madrid": "regalos", "cedipsa e.s. para": "combustible", "libreria universi": "educacion", "colvin europe sl": "regalos", "bk12390 alcorcon": "restauracion", "alimentacion": "supermercado", "dec islazul": "deporte", "gavia": "ropa", "behima j baserri": "restauracion", "discam 4": "combustible", "tvr emv madrid": "suministros", "las vegas": "restauracion", "guggenheim bilbao": "ocio_viajes", "puma outlet madri": "deporte", "oro vivo sa": "regalos", "museo de la sidra": "ocio_viajes", "biteme cafe": "restauracion", "merkal rivas": "ropa", "espasa calpe": "educacion", "pandemil cafe sl": "restauracion", "monroebakes": "restauracion", "pfs zacatrus": "ocio_activ", "carglass getafe i": "combustible", "primor parquesur": "ocio_viajes", "tunelspan barrera 04000015tcr operacion tarjeta": "restauracion", "mc donalds-legane": "restauracion", "family cash legan": "supermercado", "kiabi alcorcon": "ropa", "tren turistico": "ocio_viajes", "kubo king": "restauracion", "paypal *zalandose": "ropa", "el texu en madrid": "restauracion", "paypal *casadelib": "online", "dunkincoffee": "restauracion", "xana": "restauracion", "coalla retiro": "supermercado", "roca ribes s.a.": "supermercado", "glovo 19may cmvg3": "restauracion", "e.s.meroil galile": "combustible", "asado hamburguesa": "restauracion", "marmar pza nueva": "restauracion", "mocca ..": "restauracion", "mocca.": "restauracion", "aparcamiento pza": "combustible", "bulevar": "restauracion", "hundred online": "ropa", "discam 1": "combustible", "villaverde (n)": "combustible", "playtomic.io fd50": "ocio_activ", "el patio vertical": "ocio_activ", "bazar asia": "bricolaje", "paypal *gamer out": "online", "glovo 12may c8cq2": "restauracion", "bombon boss cruz": "restauracion", "mc donald's sants": "restauracion", "wenzhou supermerc": "supermercado", "natura puerta de": "bricolaje", "aut. vasco aragon 04000015tcr operacion tarjeta": "combustible", "san lucas": "restauracion", "surtimovil sa": "electronica", "impulsa eventos e": "ocio_activ", "el rincon de tio 04000015tcr operacion tarjeta": "restauracion", "pans and company": "restauracion", "fcia la arboleda-": "salud", "sp yesitex": "ropa", "the craft tabeern": "restauracion", "e.s porcuna": "combustible", "interiorismo carl": "bricolaje", "tiger alcala de h": "bricolaje", "hug and clau plaz": "ropa", "zhan suzhen": "supermercado", "market avda. niza": "supermercado", "licencia 10491": "impuestos", "carnicas y embuti": "supermercado", "benetton outlet g": "ropa", "paypal *fragcomer": "online", "kiabi isla azul": "ropa", "hostal-rest. el s": "restauracion", "ap hospital grego": "salud", "fritas vizcaya": "supermercado", "patatas virgen al": "supermercado", "maria esther dieg": "salud", "domingo tapas": "restauracion", "muja - taquilla 2": "ocio_viajes", "el tonel": "restauracion", "jott gijon": "ropa", "heladeria vainill": "restauracion", "natura parque sur": "ocio_viajes", "vips getafe": "restauracion", "02278746k/791/2000/ / impuestos 01600000dis impues": "impuestos", "uniqlo granvia": "ropa", "leganes ramos sie": "combustible", "facciamo farina": "restauracion", "the one beer": "restauracion", "paypal *tristargr": "online", "the shack": "restauracion", "google photos": "suscripciones", "raffa gelati verd": "restauracion", "almagarpe 2019 sl": "restauracion", "09030751p 09030751p 2?:bizum asociacion getafe fam": "regalos", "save the children": "regalos", "nerea martinez se": "salud", "cerro ii": "combustible", "paypal *nintendoe": "online", "cinesa mendez alv": "ocio_viajes", "maui beach": "restauracion", "changke's storied": "restauracion", "sumup *cayetano": "restauracion", "sector 3": "combustible", "cristobal lopez m": "salud", "del cacho gil ent": "salud", "libreria reno": "educacion", "crf express pase": "supermercado", "escurial estac se": "combustible", "sumup *la cuevon": "restauracion", "cedipsa los angel": "combustible", "la calle": "restauracion", "ee ss villamarxan": "combustible", "beer station": "restauracion", "pecris eventos": "ocio_activ", "pull and bear": "ropa", "atracciones m gra": "ocio_activ", "city castello": "restauracion", "babylon park spai": "combustible", "home markt": "bricolaje", "womens secret 512": "ropa", "vips smart nassic": "restauracion", "la tienda": "online", "supermercat bon p": "supermercado", "sp companiafantas": "ropa", "476 - cf ave sant": "restauracion", "homemark": "bricolaje", "casa enfruns sl": "ocio_viajes", "tienda lili": "ropa", "the champions bur": "restauracion", "game": "electronica", "4en1 comunicacion": "telecom", "casa de los caram": "regalos", "acuario optico": "salud", "pepco 241109 madr": "bricolaje", "las delicias": "restauracion", "aucalsa tarjetas": "combustible", "glovo 11may ca1wd": "restauracion", "espai abacus": "educacion", "encuentro modas c": "ropa", "perfumerias primo": "salud", "dinamo educacion": "educacion", "british airways plc serv.recep.transf 03600052tdi ": "ropa", "cjtavares.com": "online", "froiz getafe": "supermercado", "garaje galileo s.": "combustible", "vips cc la gavia": "restauracion", "ifema": "ocio_viajes", "mni*la salchicha": "restauracion", "womensecret": "ropa", "quesos iniesta": "supermercado", "orion center": "ocio_viajes", "kiddy's class": "educacion", "miguel angel cabe": "salud", "vinoteca izan": "supermercado", "la nueva cubierta": "ocio_viajes", "10214 getafe parq": "combustible", "rodilla estacion": "restauracion", "pol. juan de la c": "ocio_activ", "pk vp jardin de r": "combustible", "obrador de goya": "supermercado", "el mirador de mon": "restauracion", "cred mirabueno": "hipoteca", "ofic turismo ayto": "ocio_viajes", "sq *nuevo estadio": "ocio_activ", "parkia espigon tn": "combustible", "sfera palencia": "ropa", "fcia a rivera rgu": "salud", "carniceria arambu": "supermercado", "bazar oriental": "bricolaje", "p.esperanza g.par": "salud", "restauracion area": "restauracion", "el bercial h.": "salud", "muncyt alcobendas": "ocio_viajes", "catedral de palen": "ocio_viajes", "verkami.com": "online", "inside palencia": "ropa", "paypal *stikets": "online", "garaje farus": "combustible", "sqrups getafe 2": "supermercado", "sodexo edificio g": "restauracion", "la penultima de c": "restauracion", "the gold.s abbey": "restauracion", "consumiciones eve": "restauracion", "getafe 5": "combustible", "rasillo s.a.": "restauracion", "el rey de los tac": "restauracion", "ocio getafe": "ocio_activ", "carlos hashem pam": "salud", "tiger stores - ma": "bricolaje", "dunkin - centro c": "restauracion", "the body shop esp": "estetica", "el rincon de dali": "restauracion", "desarrollos de ho": "suministros", "nyx*areassau": "restauracion", "carref vallecas": "supermercado", "alfonso moreno": "salud", "pepco 241030 riva": "bricolaje", "jaime global": "online", "petrocat e.s.t. c": "combustible", "primaprix s.l.u": "supermercado", "pub el canton": "restauracion", "benetton cc sambi": "ropa", "juguettos cc isla": "regalos", "apple.com/bill": "online", "tito bustillo taq": "ocio_viajes", "mac donald s diag": "restauracion", "donde mariana": "restauracion", "el tio de la rosc": "restauracion", "churreria thalia": "restauracion", "druni cc x madrid": "salud", "grupo kaboser s.l": "bricolaje", "ivan luiz girodan": "salud", "felix buquerin sl": "salud", "dominguez la tabe": "restauracion", "mc donalds sant a": "restauracion", "panaderia san fra": "supermercado", "tunelspan b.vallv 04000015tcr operacion tarjeta": "combustible", "el zopico": "restauracion", "yoyoso family s.l": "bricolaje", "cm309 alcorcon": "combustible", "e.s. maypa, s.l.": "combustible", "expancha3": "restauracion", "lima limon": "restauracion", "casa manuela del": "restauracion", "hiper feliz": "supermercado", "primaprix t112": "supermercado", "ancara food": "restauracion", "fotored delicias": "electronica", "todo cien y mas..": "bricolaje", "alipay": "online", "parfois": "ropa", "jysk imagina, get": "bricolaje", "frutos secos": "supermercado", "web crtm": "combustible", "getafe iii": "combustible", "sampedro pasteler": "supermercado", "la paloma": "restauracion", "articulo playa po": "ropa", "infomax": "electronica", "pepco 241059 pale": "bricolaje", "susana y victor s": "traspasos", "kindle svcs 34911": "online", "primor islazul": "salud", "dolce peccato": "restauracion", "jie da ribadesell": "restauracion", "la papereria": "educacion", "la estrella de ca": "restauracion", "pastisseria gallo": "restauracion", "ferretti x madrid": "restauracion", "1481 sant cugat g": "restauracion", "tienda": "online", "el chulo de madri": "restauracion", "aparcament vinyes": "combustible", "x madrid": "ocio_activ", "jalfe s.l..": "bricolaje", "el arca de noe": "mascotas", "fotex": "electronica", "la coco": "restauracion", "cf ave sants esta": "restauracion", "granier alcala": "supermercado", "ohñgar getafe": "bricolaje", "autopista r4 seit": "combustible", "administracion de": "efectivo", "primark islazul 04000015tcr operacion tarjeta": "ropa", "huella vegana roz": "restauracion", "pontejos sur mart": "ropa", "autopista r4 seit 04000015tcr operacion tarjeta": "combustible", "pet market sl": "mascotas", "13607 - vallecas": "combustible", "aldi getafe secto": "supermercado", "cafestore sevilla": "restauracion", "jaen hosteleria": "restauracion", "levadura madre": "supermercado", "pastisseria i cat": "restauracion", "tgb parquesur": "restauracion", "jose enrique hour": "salud", "qgat coffe lunch": "restauracion", "montseny norte": "combustible", "app crtm": "combustible", "fics- telefonia y": "telecom", "hamburgueseria": "restauracion", "autoservicio": "supermercado", "paypal *smartonea": "online", "toy planet": "regalos", "paypal *google pl": "online", "mr. wonderful xma": "regalos", "aparcamiento ordo": "combustible", "nyx*bp": "combustible", "e.s. vegas de tri": "combustible", "tunels vallvi 04000015tcr operacion tarjeta": "combustible", "fcia. baeza": "salud", "bk carretas 8": "restauracion", "e s las navas": "combustible", "el mos": "restauracion", "granier rambla": "supermercado", "compra de prime v": "suscripciones", "tgtg 80wy3vbtvwgf": "supermercado", "supermercat solma": "supermercado", "urbansafari": "ocio_viajes", "primaprix palenci": "supermercado", "tienda alimentaci": "supermercado", "kiosco motora": "ocio_viajes", "ballus": "ocio_viajes", "aparcamiento colo": "combustible", "rincon de salva": "ocio_viajes", "soul climb legane": "ocio_viajes", "pasteleria la agu": "restauracion", "merkal getafe nas": "ropa", "alliance vending": "restauracion", "dolcemania atocha": "restauracion", "hospital sur de a": "salud", "pay*ana isabel pe": "online", "nyx*airservspain": "online", "6.ocio 2025": "restauracion", "la rivera de los": "restauracion", "seitt r3 r5": "restauracion", "la alternativa": "restauracion", "alimentacion pana": "supermercado", "happy palencia": "restauracion", "juan valdez c.c l": "restauracion", "maq. 016": "restauracion", "delikia-hosp quir": "restauracion", "nyx*selecta": "restauracion", "nyx*abserviciosse": "restauracion", "hnos ortiz sanz": "restauracion", "aena aeropuertos": "combustible", "paypal *google st": "online", "autoestradas easy": "restauracion", "excmo ayto de tol": "restauracion", "nyx*serveoservici": "restauracion", "caseta los molino": "restauracion", "transys madrid": "restauracion", "chatter cafe geta": "restauracion", "serv.apert. descub. 03600030pas serv.apert. descub": "restauracion", "google play apps": "online", "air serv spain": "restauracion", "spay&latam servic": "restauracion", "la noguera de poz": "restauracion", "delikia sp": "restauracion", "aena sevilla(park": "combustible", "one hundred restr": "restauracion", "pokiddo": "restauracion", "ab servicios sele": "restauracion", "forno de lugo": "restauracion", "expramirezdelprad": "restauracion", "brg progres, slu": "restauracion", "easy vending sl": "restauracion", "castellana de aut": "combustible", "foster's hollywoo": "restauracion", "fusiona mant": "mantenimiento", "corepiscina": "educacion", "tulotero": "efectivo"}, "palabrasClave": [["ahorro", ["AHORRO "]], ["efectivo", ["REINT.CAJERO", "REINTEGRO CAJERO"]], ["nomina", ["DOCENTES MADRID-SUR", "NOMINA", "PAGA EXTRA"]], ["comunidad", ["CORERESIDENCIAL", "COMUNIDAD"]], ["suministros", ["IBERDROLA", "ENDESA", "NATURGY", "ENRGTRAD", "CANAL DE ISABEL", "GAS NATURAL", "ELECTRICIDAD"]], ["prestamo_coche", ["COREVOLKSWAGEN", "VOLKSWAGEN BANK"]], ["hipoteca", ["PRES.", "PRESTAMO", "VTO. PRESTAMO", "HIPOTECA"]], ["seguros", ["PUNTO UNO BROKER", "MAPFRE", "MUTUA", "MMT SEGUROS", "AXA", "ALLIANZ"]], ["mantenimiento", ["FUSIONA MANTENIMIENTOS", "MANTENIMIENTO"]], ["educacion", ["COREDINAMO", "CORECM", "COREARISTOS", "COREJUAN RAM", "CORECLUB", "COMEDOR", "INSCRIPCION", "GUARDERIA", "COLEGIO", "ACADEMIA"]], ["mascotas", ["UN PELUDO EN CASA", "VETERINAR", "CLINICA VETERINARIA"]], ["estetica", ["BARBERIA", "PELUQUERIA", "ESTETICA", "SALON DE BELLEZA"]], ["deporte", ["DECATHLON", "FOREVER FITNESS", "GIMNASIO"]], ["electronica", ["SAMSUNG IBERIA", "PCCOMPONENTES", "MEDIAMARKT", "FNAC"]], ["ocio_viajes", ["CAMPING", "HOTEL", "APACHE", "BONO 10", "AIRBNB", "TICKETMASTER", "BOOKING.COM", "RYANAIR", "VUELING", "IBERIA ", "CENTAURO"]], ["supermercado", ["MERCADONA", "AHORRAMAS", "CARREFOUR", "LIDL", "DIA ", "COSTCO", "HIPERCOR", "ALCAMPO", "SUPERMERCADO", "CORP ALI", "DANFRUVER", "FRUTAS ", "FRUTERIA"]], ["restauracion", ["BAR ", "BAR OS", "RESTAURANT", "CAFETERIA", "CERVECERIA", "KEBAB", "PIZZA", "MCDONALD", "BURGER", "BOCANEGRA", "BALCON CAPRICHO", "SANTA JULIA", "UNA BOLA", "CAPITAN CHICKEN", "GRUPO CAPITANO", "DIVINO PECADO", "HAPPY PALACIO", "EL RINCON DE SANT", "TABERNA", "CERVEZAS", "OS'PEREGRINOS", "JJ DOMINE", "JUSTEATSP"]], ["combustible", ["PETROPRIX", "REPSOL", "CEPSA", "GASOLINERA", "SHELL", " BP ", "PARKING", "ITV", "EMT", "METRO", "RENFE", "UBER", "CABIFY", "TAXI"]], ["suscripciones", ["NETFLIX", "SPOTIFY", "HBO", "DISNEY", "PRIME VIDEO", "PLAYSTATION", "YOUTUBE"]], ["online", ["AMAZON", "AMZN", "ALIEXPRESS", "WWW."]], ["salud", ["FARMACIA", "CLINICA DENTAL", "DENTAL", "OPTICA", "NATURITAS"]], ["bricolaje", ["BRICO DEPOT", "LEROY MERLIN", "IKEA", "FERRETERIA"]], ["traspasos", ["PAGO TRANSFERENCIAS", "PAGO TRASPASOS", "TRASPASO", "REVOLUT"]], ["regalos", ["REGALO"]], ["telecom", ["VODAFONE", "MOVISTAR", "ORANGE", "JAZZTEL"]], ["impuestos", ["AYUNTAMIENTO"]], ["ocio_activ", ["SPUTNIK CLIMBING", "INDOORWALL", "PISTA HIELO"]], ["comisiones", ["CUOTA TARJETA", "CUOTA T. DEBIT", "COMISION"]], ["combustible", ["AUTOPISTAS", "PEAJE"]], ["impuestos", ["AGENCIA ESTATAL DE ADMINISTRACION TRIBUTARIA", "AGENCIA TRIBUTARIA"]], ["educacion", ["ACTIVIDADES FORMATIVAS", "GRANJA ESCUELA"]], ["dev_tributaria", ["DEVOLUCIONES TRIBUTARIAS"]], ["limpieza", ["LIMPIEZA"]], ["devoluciones", ["DEVOLUCION COMPRA"]], ["otros_ingresos", ["INGRESO CAJERO"]]], "cuentasAhorro": [], "cuentasPropias": [], "nombresPropios": [], "clavesProhibidas": ["abono", "bizum enviado", "bizum recibido", "compra", "compra con tarjeta", "cuota tarjeta", "operacion tarjeta", "pago", "pago transferencias", "pago traspasos", "recibo", "reintegro", "transferencia"], "codigos": {"11": "efectivo", "05": "hipoteca"}}};
+const SEED = {"schemaVersion": 1, "seedRev": 4, "categorias": [{"id": "hipoteca", "nombre": "Hipoteca", "grupo": "Vivienda", "tipo": "gasto", "planMes": 477.0, "metodoBase": "mediana"}, {"id": "comunidad", "nombre": "Comunidad", "grupo": "Vivienda", "tipo": "gasto", "planMes": 75.0, "metodoBase": "mediana"}, {"id": "suministros", "nombre": "Suministros (luz/agua/gas)", "grupo": "Vivienda", "tipo": "gasto", "planMes": 101.0, "metodoBase": "mediana"}, {"id": "mantenimiento", "nombre": "Mantenimiento hogar", "grupo": "Vivienda", "tipo": "gasto", "planMes": 74.0, "metodoBase": "mediana"}, {"id": "bricolaje", "nombre": "Bricolaje/Muebles/Menaje", "grupo": "Vivienda", "tipo": "gasto", "planMes": 18.0, "metodoBase": "mediana"}, {"id": "limpieza", "nombre": "Limpieza casa", "grupo": "Vivienda", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "telecom", "nombre": "Telecomunicaciones", "grupo": "Vivienda", "tipo": "gasto", "planMes": 89.0, "metodoBase": "mediana"}, {"id": "supermercado", "nombre": "Supermercado", "grupo": "Alimentación", "tipo": "gasto", "planMes": 1103.0, "metodoBase": "mediana"}, {"id": "restauracion", "nombre": "Restauración/Bares", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 533.0, "metodoBase": "mediana"}, {"id": "ocio_viajes", "nombre": "Ocio/Viajes", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 211.0, "metodoBase": "mediana"}, {"id": "ocio_activ", "nombre": "Ocio/Espectáculos/Actividades", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 18.0, "metodoBase": "mediana"}, {"id": "suscripciones", "nombre": "Suscripciones digitales", "grupo": "Restauración y ocio", "tipo": "gasto", "planMes": 32.0, "metodoBase": "mediana"}, {"id": "combustible", "nombre": "Combustible/Transporte", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": 320.0, "metodoBase": "mediana"}, {"id": "prestamo_coche", "nombre": "Préstamo coche", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "coche_mant", "nombre": "Coche (mantenimiento/ITV)", "grupo": "Transporte y coche", "tipo": "gasto", "planMes": 38.0, "metodoBase": "anualizado"}, {"id": "educacion", "nombre": "Educación/Actividades niños", "grupo": "Niños", "tipo": "gasto", "planMes": 316.0, "metodoBase": "mediana"}, {"id": "salud", "nombre": "Salud/Farmacia", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 239.0, "metodoBase": "mediana"}, {"id": "ropa", "nombre": "Ropa/Complementos", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 270.0, "metodoBase": "mediana"}, {"id": "estetica", "nombre": "Peluquería/Estética", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 57.0, "metodoBase": "mediana"}, {"id": "deporte", "nombre": "Deporte/Material", "grupo": "Personal y salud", "tipo": "gasto", "planMes": 22.0, "metodoBase": "mediana"}, {"id": "online", "nombre": "Compras online", "grupo": "Compras", "tipo": "gasto", "planMes": 242.0, "metodoBase": "mediana"}, {"id": "electronica", "nombre": "Electrónica", "grupo": "Compras", "tipo": "gasto", "planMes": 2.0, "metodoBase": "anualizado"}, {"id": "regalos", "nombre": "Regalos/Familiares", "grupo": "Compras", "tipo": "gasto", "planMes": 40.0, "metodoBase": "mediana"}, {"id": "seguros", "nombre": "Seguros", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 121.0, "metodoBase": "anualizado"}, {"id": "impuestos", "nombre": "Impuestos/Tasas", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 16.0, "metodoBase": "mediana"}, {"id": "comisiones", "nombre": "Comisiones bancarias", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": 9.0, "metodoBase": "anualizado"}, {"id": "prestamos", "nombre": "Otros préstamos", "grupo": "Finanzas e impuestos", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "efectivo", "nombre": "Efectivo (cajero)", "grupo": "Efectivo", "tipo": "gasto", "planMes": 490.0, "metodoBase": "mediana"}, {"id": "mascotas", "nombre": "Mascotas", "grupo": "Otros", "tipo": "gasto", "planMes": 41.0, "metodoBase": "anualizado"}, {"id": "bizum_env", "nombre": "Bizum enviado (a revisar)", "grupo": "Otros", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "otros_gasto", "nombre": "Otros gastos", "grupo": "Otros", "tipo": "gasto", "planMes": null, "metodoBase": "anualizado"}, {"id": "ahorro", "nombre": "Ahorro (traspaso propio)", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "traspasos", "nombre": "Traspaso cuentas propias", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "devoluciones", "nombre": "Devolución compra", "grupo": "Flujos internos", "tipo": "interno", "planMes": null, "metodoBase": null}, {"id": "nomina", "nombre": "Nómina", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "dev_tributaria", "nombre": "Devolución tributaria", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "bizum_rec", "nombre": "Bizum recibido", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}, {"id": "otros_ingresos", "nombre": "Otros ingresos", "grupo": "Ingresos", "tipo": "ingreso", "planMes": null, "metodoBase": null}], "reglas": {"comercios": {}, "palabrasClave": [["ahorro", ["AHORRO "]], ["efectivo", ["REINT.CAJERO", "REINTEGRO CAJERO"]], ["nomina", ["DOCENTES MADRID-SUR", "NOMINA", "PAGA EXTRA"]], ["comunidad", ["CORERESIDENCIAL", "COMUNIDAD"]], ["suministros", ["IBERDROLA", "ENDESA", "NATURGY", "ENRGTRAD", "CANAL DE ISABEL", "GAS NATURAL", "ELECTRICIDAD"]], ["prestamo_coche", ["COREVOLKSWAGEN", "VOLKSWAGEN BANK"]], ["hipoteca", ["PRES.", "PRESTAMO", "VTO. PRESTAMO", "HIPOTECA"]], ["seguros", ["PUNTO UNO BROKER", "MAPFRE", "MUTUA", "MMT SEGUROS", "AXA", "ALLIANZ"]], ["mantenimiento", ["FUSIONA MANTENIMIENTOS", "MANTENIMIENTO"]], ["educacion", ["COREDINAMO", "CORECM", "COREARISTOS", "COREJUAN RAM", "CORECLUB", "COMEDOR", "INSCRIPCION", "GUARDERIA", "COLEGIO", "ACADEMIA"]], ["mascotas", ["UN PELUDO EN CASA", "VETERINAR", "CLINICA VETERINARIA"]], ["estetica", ["BARBERIA", "PELUQUERIA", "ESTETICA", "SALON DE BELLEZA"]], ["deporte", ["DECATHLON", "FOREVER FITNESS", "GIMNASIO"]], ["electronica", ["SAMSUNG IBERIA", "PCCOMPONENTES", "MEDIAMARKT", "FNAC"]], ["ocio_viajes", ["CAMPING", "HOTEL", "APACHE", "BONO 10", "AIRBNB", "TICKETMASTER", "BOOKING.COM", "RYANAIR", "VUELING", "IBERIA ", "CENTAURO"]], ["supermercado", ["MERCADONA", "AHORRAMAS", "CARREFOUR", "LIDL", "DIA ", "COSTCO", "HIPERCOR", "ALCAMPO", "SUPERMERCADO", "CORP ALI", "DANFRUVER", "FRUTAS ", "FRUTERIA"]], ["restauracion", ["BAR ", "BAR OS", "RESTAURANT", "CAFETERIA", "CERVECERIA", "KEBAB", "PIZZA", "MCDONALD", "BURGER", "BOCANEGRA", "BALCON CAPRICHO", "SANTA JULIA", "UNA BOLA", "CAPITAN CHICKEN", "GRUPO CAPITANO", "DIVINO PECADO", "HAPPY PALACIO", "EL RINCON DE SANT", "TABERNA", "CERVEZAS", "OS'PEREGRINOS", "JJ DOMINE", "JUSTEATSP"]], ["combustible", ["PETROPRIX", "REPSOL", "CEPSA", "GASOLINERA", "SHELL", " BP ", "PARKING", "ITV", "EMT", "METRO", "RENFE", "UBER", "CABIFY", "TAXI"]], ["suscripciones", ["NETFLIX", "SPOTIFY", "HBO", "DISNEY", "PRIME VIDEO", "PLAYSTATION", "YOUTUBE"]], ["online", ["AMAZON", "AMZN", "ALIEXPRESS", "WWW."]], ["salud", ["FARMACIA", "CLINICA DENTAL", "DENTAL", "OPTICA", "NATURITAS"]], ["bricolaje", ["BRICO DEPOT", "LEROY MERLIN", "IKEA", "FERRETERIA"]], ["traspasos", ["PAGO TRANSFERENCIAS", "PAGO TRASPASOS", "TRASPASO", "REVOLUT"]], ["regalos", ["REGALO"]], ["telecom", ["VODAFONE", "MOVISTAR", "ORANGE", "JAZZTEL"]], ["impuestos", ["AYUNTAMIENTO"]], ["ocio_activ", ["SPUTNIK CLIMBING", "INDOORWALL", "PISTA HIELO"]], ["comisiones", ["CUOTA TARJETA", "CUOTA T. DEBIT", "COMISION"]], ["combustible", ["AUTOPISTAS", "PEAJE"]], ["impuestos", ["AGENCIA ESTATAL DE ADMINISTRACION TRIBUTARIA", "AGENCIA TRIBUTARIA"]], ["educacion", ["ACTIVIDADES FORMATIVAS", "GRANJA ESCUELA"]], ["dev_tributaria", ["DEVOLUCIONES TRIBUTARIAS"]], ["limpieza", ["LIMPIEZA"]], ["devoluciones", ["DEVOLUCION COMPRA"]], ["otros_ingresos", ["INGRESO CAJERO"]]], "cuentasAhorro": [], "cuentasPropias": [], "nombresPropios": [], "clavesProhibidas": ["abono", "bizum enviado", "bizum recibido", "compra", "compra con tarjeta", "cuota tarjeta", "operacion tarjeta", "pago", "pago transferencias", "pago traspasos", "recibo", "reintegro", "transferencia"], "codigos": {"11": "efectivo", "05": "hipoteca"}}};
 const DATOS_PRIVADOS = (window.DATOS_PRIVADOS || null);
 /* ============ UTILIDADES ============ */
 const fmtEUR = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:Math.abs(n)>=1000?0:2}).format(n);
@@ -234,7 +238,27 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 const fmtYM = ym => { const [y,m]=ym.split('-'); return MESES[+m-1]+' '+y; };
 const fmtDia = f => { const [,m,d]=f.split('-'); return d+' '+MESES[+m-1].slice(0,3); };
 const r2 = n => Math.round(n*100)/100;
-const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mesActualYM = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+const esMesEnCurso = ym => ym===mesActualYM();
+
+/* Librerías pesadas bajo demanda: SheetJS solo al importar, Chart.js solo al pintar gráficos. */
+const LIBS = {
+  xlsx:  {url:'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', glob:'XLSX'},
+  chart: {url:'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js', glob:'Chart'}
+};
+const _libProm = {};
+function cargarLib(nombre){
+  const L = LIBS[nombre];
+  if (window[L.glob]) return Promise.resolve(window[L.glob]);
+  if (!_libProm[nombre]) _libProm[nombre] = new Promise((res,rej)=>{
+    const s = document.createElement('script'); s.src = L.url; s.async = true;
+    s.onload = ()=> window[L.glob] ? res(window[L.glob]) : rej(new Error('La librería '+nombre+' no se inicializó.'));
+    s.onerror = ()=>{ delete _libProm[nombre]; s.remove(); rej(new Error('No se pudo descargar '+nombre+'. Revisa la conexión.')); };
+    document.head.appendChild(s);
+  });
+  return _libProm[nombre];
+}
 
 function movId(fecha, importe, saldo){
   return fecha+'|'+importe.toFixed(2)+'|'+(saldo==null?'x':saldo.toFixed(2));
@@ -416,7 +440,7 @@ function claveValida(k, R){
 
 <script>
 /* ============ ESTADO Y PERSISTENCIA ============ */
-let DB=null, MOVS=[], CATS=[], REGLAS=null, META=null;
+let MOVS=[], CATS=[], REGLAS=null, META=null;
 // índice por id de MOVS, para no hacer MOVS.find(x=>x.id===id) (lineal) en cada apertura de
 // un movimiento. Se reconstruye entero solo cuando MOVS se reemplaza de golpe (carga inicial,
 // import); se actualiza incrementalmente en escucharMovimientos() cuando llegan cambios sueltos.
@@ -450,110 +474,130 @@ firebase.initializeApp(firebaseConfig);
 const AUTH = firebase.auth();
 const FS = firebase.firestore();
 // Caché offline (compat SDK). El aviso de deprecación en consola es inofensivo.
-FS.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+// Caché local única = la persistencia de Firestore (sin límite de tamaño, para que nunca descarte
+// movimientos antiguos). El aviso de deprecación del SDK compat en consola es inofensivo.
+try { FS.settings({cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED, merge:true}); } catch(e){ console.warn(e); }
+FS.enablePersistence({synchronizeTabs:true}).catch(e=>console.warn('Sin caché offline de Firestore:', e.code||e));
 let UID = null;
 
 const catById = id => CATS.find(c=>c.id===id);
-const LS = { cats:'eco.categorias.v1', reglas:'eco.reglas.v1', meta:'eco.meta.v1' };
+const LS = { cats:'eco.categorias.v1', reglas:'eco.reglas.v1', meta:'eco.meta.v1' }; // claves antiguas: solo se borran
+const LS_SYNC = 'eco.ultimaSync', LS_EPOCA = 'eco.epoca';
 
-/* IndexedDB actúa como caché local de movimientos (arranque instantáneo y offline) */
-function abrirDB(){
-  return new Promise((res,rej)=>{
-    const rq = indexedDB.open('economia-casa',1);
-    rq.onupgradeneeded = e => {
-      const db = e.target.result;
-      const st = db.createObjectStore('mov',{keyPath:'id'});
-      st.createIndex('ym','ym');
-    };
-    rq.onsuccess = e => res(e.target.result);
-    rq.onerror = () => rej(rq.error);
-  });
-}
-function cacheGetAll(){
-  return new Promise((res,rej)=>{
-    const rq = DB.transaction('mov').objectStore('mov').getAll();
-    rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error);
-  });
-}
-function cachePut(movs){
-  return new Promise((res,rej)=>{
-    const tx = DB.transaction('mov','readwrite'); const st = tx.objectStore('mov');
-    for (const m of movs) st.put(m);
-    tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
-  });
-}
-function cacheDelete(ids){
-  return new Promise((res,rej)=>{
-    const tx = DB.transaction('mov','readwrite'); const st = tx.objectStore('mov');
-    for (const id of ids) st.delete(id);
-    tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
-  });
-}
-function cacheClear(){
-  return new Promise((res,rej)=>{
-    const tx=DB.transaction('mov','readwrite'); tx.objectStore('mov').clear();
-    tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
-  });
+/* ============ SINCRONIZACIÓN ============
+   Una sola caché local: la de Firestore (antes había además una IndexedDB propia con lo mismo).
+   - Arranque: los movimientos se leen de la caché del dispositivo (no consume lecturas). Solo la
+     primera vez en un dispositivo, o si la caché está vacía, se descargan del servidor.
+   - En vivo: cada escritura guarda actualizadoEn (hora del servidor) y solo se escuchan los
+     movimientos modificados desde la última sincronización, en vez de releer los ~6.000.
+   - Bajas: solo existen con "Borrar todo" y "Restaurar copia". Esas acciones cambian META.epoca;
+     el resto de dispositivos, al ver una época distinta, vacían su caché y recargan. */
+const tsMillis = t => !t ? 0 : typeof t.toMillis==='function' ? t.toMillis() : (t.seconds!=null ? t.seconds*1000 : 0);
+let DATA_VER = 0;                       // sube cada vez que cambian los datos: invalida los cálculos memorizados
+function invalidarDatos(){ DATA_VER++; }
+
+async function cargarMovimientos(){
+  const col = FS.collection('movimientos');
+  let snap = null;
+  if (+localStorage.getItem(LS_SYNC)){
+    try { snap = await col.get({source:'cache'}); } catch(e){ snap = null; }
+  }
+  if (!snap || snap.empty){
+    snap = await col.get();             // descarga completa: solo la primera vez en este dispositivo
+    let max = 0;
+    for (const d of snap.docs) max = Math.max(max, tsMillis(d.get('actualizadoEn')));
+    localStorage.setItem(LS_SYNC, String(max || Date.now()-3600e3));
+  }
+  return snap.docs.map(d=>d.data());
 }
 
-/* Adaptador: escribe en Firestore (batch por lotes) y refleja en la caché local */
+/* Escribe en Firestore por lotes. No espera la confirmación del servidor: con la caché persistente
+   el cambio queda guardado en el dispositivo al instante y se sube en cuanto hay red, así la app
+   no se queda bloqueada sin conexión. Si el servidor lo rechaza, se avisa. */
 async function dbPutAll(movs){
   if (!movs.length) return;
-  await cachePut(movs); // la caché local se actualiza siempre, aunque falle la nube
-  try {
-    const col = FS.collection('movimientos');
-    for (let i=0;i<movs.length;i+=400){
-      const batch = FS.batch();
-      for (const m of movs.slice(i,i+400)) batch.set(col.doc(fsId(m.id)), m);
-      await batch.commit();
-    }
-  } catch(e){
-    console.error('dbPutAll: fallo escribiendo movimientos en Firestore', e);
-    if (navigator.onLine) bannerSync('No se ha podido guardar en la nube. Tus cambios quedan solo en este dispositivo — revisa la consola o vuelve a intentarlo.');
+  invalidarDatos();
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const col = FS.collection('movimientos');
+  const commits = [];
+  for (let i=0;i<movs.length;i+=400){
+    const batch = FS.batch();
+    for (const m of movs.slice(i,i+400)) batch.set(col.doc(fsId(m.id)), {...m, actualizadoEn:ts, actualizadoPor:UID||null});
+    commits.push(batch.commit());
   }
+  Promise.all(commits).catch(e=>{
+    console.error('dbPutAll: fallo escribiendo movimientos en Firestore', e);
+    bannerSync('No se ha podido guardar en la nube ('+(e.code||'error')+'). Revisa la conexión o los permisos.');
+  });
 }
-async function dbGetAll(){ return await cacheGetAll(); }  // se lee de caché; Firestore sincroniza aparte
 async function dbClear(){
-  await cacheClear();
+  if (!navigator.onLine) throw new Error('Necesitas conexión para borrar o restaurar los datos.');
   const snap = await FS.collection('movimientos').get();
+  const commits = [];
   for (let i=0;i<snap.docs.length;i+=400){
     const batch = FS.batch();
     for (const d of snap.docs.slice(i,i+400)) batch.delete(d.ref);
-    await batch.commit();
+    commits.push(batch.commit());
   }
+  await Promise.all(commits);
 }
 /* IDs de movimiento llevan '|', '#' y '/', no válidos como ID de documento Firestore: se codifican */
 function fsId(id){ return encodeURIComponent(id).replace(/\./g,'%2E'); }
 
-let escuchaMovs=null, escuchaConfig=null, importando=false, primerSnapshot=true;
+function nuevaEpoca(){
+  const e = Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  META.epoca = e; localStorage.setItem(LS_EPOCA, e);
+}
+async function comprobarEpoca(){
+  const remota = META && META.epoca;
+  if (!remota) return true;
+  const local = localStorage.getItem(LS_EPOCA);
+  if (local && local!==remota){
+    localStorage.removeItem(LS_SYNC); localStorage.setItem(LS_EPOCA, remota);
+    bannerSync('Los datos se han borrado o restaurado en otro dispositivo. Recargando…');
+    await limpiarCacheFirestore();
+    location.reload();
+    return false;
+  }
+  localStorage.setItem(LS_EPOCA, remota);
+  return true;
+}
+async function limpiarCacheFirestore(){
+  try { if (escuchaMovs) escuchaMovs(); if (escuchaConfig) escuchaConfig(); } catch(e){}
+  escuchaMovs = escuchaConfig = null;
+  try { await FS.terminate(); await FS.clearPersistence(); } catch(e){ console.warn('No se pudo vaciar la caché de Firestore', e); }
+}
+/* Borra del dispositivo todo lo que la app guarda: claves eco.*, caché de Firestore y la
+   IndexedDB propia de versiones anteriores. */
+async function limpiarDatosLocales(){
+  for (const k of Object.keys(localStorage)) if (k.startsWith('eco.')) localStorage.removeItem(k);
+  await limpiarCacheFirestore();
+  try { indexedDB.deleteDatabase('economia-casa'); } catch(e){}
+}
+
+let escuchaMovs=null, escuchaConfig=null, importando=false;
 let renderPend=null;
 function renderDebounced(){ clearTimeout(renderPend); renderPend=setTimeout(()=>{ if(!importando) render(); }, 120); }
 
-/* Listener en vivo de movimientos: arranque desde caché + sincronización en tiempo real con la nube */
+/* Listener incremental: solo movimientos con actualizadoEn posterior a la última sincronización
+   (con 2 minutos de solape por seguridad). */
 function escucharMovimientos(){
   if (escuchaMovs) escuchaMovs();
-  escuchaMovs = FS.collection('movimientos').onSnapshot(snap=>{
-    // aplica solo lo que ha cambiado (altas/modificaciones/bajas), no recarga todo el histórico.
-    // En el primer snapshot, Firestore entrega TODOS los documentos como 'added': se comporta
-    // igual que antes para la carga inicial, pero un cambio suelto posterior ya no repite ese
-    // trabajo sobre miles de movimientos que no han cambiado.
-    const cambios = snap.docChanges();
-    const tocados = [], borrados = [];
-    for (const ch of cambios){
+  const desde = Math.max(0, (+localStorage.getItem(LS_SYNC)||0) - 120000);
+  const q = FS.collection('movimientos').where('actualizadoEn','>', firebase.firestore.Timestamp.fromMillis(desde));
+  escuchaMovs = q.onSnapshot(snap=>{
+    let n = 0, max = +localStorage.getItem(LS_SYNC)||0;
+    for (const ch of snap.docChanges()){
+      if (ch.type==='removed') continue;           // las bajas van por la "época"
       const d = ch.doc.data();
-      if (ch.type==='removed'){ MOVS_IDX.delete(d.id); borrados.push(d.id); }
-      else { MOVS_IDX.set(d.id, d); tocados.push(d); }
+      if (!d || !d.id) continue;
+      max = Math.max(max, tsMillis(d.actualizadoEn));
+      MOVS_IDX.set(d.id, d); n++;
     }
-    MOVS = [...MOVS_IDX.values()];
-    // refleja en la caché local solo lo tocado (antes: borraba y reescribía todo en cada cambio)
-    Promise.resolve()
-      .then(()=> tocados.length ? cachePut(tocados) : null)
-      .then(()=> borrados.length ? cacheDelete(borrados) : null)
-      .catch(e=>console.error('escucharMovimientos: fallo actualizando caché local', e));
+    localStorage.setItem(LS_SYNC, String(max));
+    if (n){ MOVS = [...MOVS_IDX.values()]; invalidarDatos(); renderDebounced(); }
     actualizarEstadoRed();
-    if (!primerSnapshot || !importando) renderDebounced();
-    primerSnapshot=false;
-  }, err=>{ console.error(err); actualizarEstadoRed(); });
+  }, err=>{ console.error('escucharMovimientos', err); actualizarEstadoRed(); });
 }
 
 /* El estado de conexión se toma de la red real del navegador, no del origen del snapshot
@@ -571,9 +615,12 @@ function escucharConfig(){
   const unsubs = refs.map(path => FS.doc(path).onSnapshot(doc=>{
     if (!doc.exists || doc.metadata.hasPendingWrites) return; // ignora ecos de escrituras propias
     const v = doc.data().v;
-    if (path.endsWith('categorias')) CATS = v;
+    if (path.endsWith('categorias')){ CATS = v; invalidarDatos(); }
     else if (path.endsWith('reglas')) REGLAS = v;
-    else META = v;
+    else {
+      META = v;
+      if (v && v.epoca && v.epoca!==localStorage.getItem(LS_EPOCA)){ comprobarEpoca(); return; }
+    }
     renderDebounced();
   }));
   escuchaConfig = ()=>unsubs.forEach(u=>u());
@@ -583,7 +630,8 @@ function bannerSync(txt){ const b=document.getElementById('sync'); b.textContent
 let seedActualizada = false;
 async function cargarConfig(){
   // Config compartida vive en Firestore: config/categorias, config/reglas, config/meta
-  let cfgCat=null, cfgReg=null, cfgMeta=null;
+  let cfgCat=null, cfgReg=null, cfgMeta=null, lecturaOk=false;
+  for (const k of Object.values(LS)) localStorage.removeItem(k); // copias antiguas en claro (incluían el IBAN)
   try {
     const [c,r,m] = await Promise.all([
       FS.doc('config/categorias').get(), FS.doc('config/reglas').get(), FS.doc('config/meta').get()
@@ -591,11 +639,12 @@ async function cargarConfig(){
     if (c.exists) cfgCat = c.data().v;
     if (r.exists) cfgReg = r.data().v;
     if (m.exists) cfgMeta = m.data().v;
-  } catch(e){ console.error('cargarConfig: fallo leyendo Firestore (se usa caché local/semilla)', e); }
+    lecturaOk = true;
+  } catch(e){ console.error('cargarConfig: fallo leyendo Firestore (se usa la semilla, sin guardarla)', e); }
 
-  CATS = cfgCat || JSON.parse(localStorage.getItem(LS.cats)||'null') || SEED.categorias.map(c=>({...c}));
-  REGLAS = cfgReg || JSON.parse(localStorage.getItem(LS.reglas)||'null') || JSON.parse(JSON.stringify(SEED.reglas));
-  META = cfgMeta || JSON.parse(localStorage.getItem(LS.meta)||'null') || {schemaVersion:SEED.schemaVersion, cuenta:null, ultimaImportacion:null, seedRev:0};
+  CATS = cfgCat || SEED.categorias.map(c=>({...c}));
+  REGLAS = cfgReg || JSON.parse(JSON.stringify(SEED.reglas));
+  META = cfgMeta || {schemaVersion:SEED.schemaVersion, cuenta:null, ultimaImportacion:null, seedRev:0};
 
   // fusiona novedades de la semilla pública sin pisar lo aprendido
   if ((SEED.seedRev||1) > (META.seedRev||0)){
@@ -625,12 +674,12 @@ async function cargarConfig(){
     }
     META.privadosCargados = true; seedActualizada = true;
   }
-  if (seedActualizada) await guardarConfig();
+  // Si no se pudo leer la configuración (p. ej. primera apertura sin red), no se guarda la semilla:
+  // sobrescribiría en la nube tus categorías y reglas reales.
+  if (seedActualizada && lecturaOk) await guardarConfig();
+  if (!lecturaOk) bannerSync('No se pudo leer tu configuración de la nube. Se muestra la básica hasta que vuelva la conexión.');
 }
 async function guardarConfig(){
-  localStorage.setItem(LS.cats, JSON.stringify(CATS));
-  localStorage.setItem(LS.reglas, JSON.stringify(REGLAS));
-  localStorage.setItem(LS.meta, JSON.stringify(META));
   try {
     await Promise.all([
       FS.doc('config/categorias').set({v:CATS}),
@@ -763,6 +812,7 @@ function aplicarCategoria(mov){
 async function importarFichero(file){
   importando=true;
   try{
+  await cargarLib('xlsx');
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf,{cellDates:true});
   const sheet = wb.Sheets[wb.SheetNames[0]];
@@ -783,7 +833,7 @@ async function importarFichero(file){
       aGuardar.push(ex); enriquecidos++;
     } else dups++;
   }
-  if (aGuardar.length){ await dbPutAll(aGuardar); MOVS_IDX = porId; MOVS=[...porId.values()]; }
+  if (aGuardar.length){ await dbPutAll(aGuardar); MOVS_IDX = porId; MOVS=[...porId.values()]; invalidarDatos(); }
   if (parsed.cuenta && !META.cuenta){ META.cuenta=parsed.cuenta; }
   META.ultimaImportacion=new Date().toISOString(); await guardarConfig();
   const sinCat = parsed.movs.filter(m=>porId.get(m.id).categoriaId===null).length;
@@ -792,10 +842,28 @@ async function importarFichero(file){
 }
 
 /* ============ CONSULTAS ============ */
-const meses = () => [...new Set(MOVS.map(m=>m.ym))].sort();
-const movsMes = ym => MOVS.filter(m=>m.ym===ym);
+/* Cálculos memorizados mientras no cambien los datos (DATA_VER). render() invalida al empezar,
+   así nunca se pinta nada desfasado y cada pintado calcula cada mes una sola vez. */
+let _memo = {ver:-1};
+function memo(){ if (_memo.ver!==DATA_VER) _memo = {ver:DATA_VER, porMes:null, meses:null, res:new Map(), dias:null}; return _memo; }
+function indicePorMes(){
+  const M = memo();
+  if (!M.porMes){
+    M.porMes = new Map();
+    for (const m of MOVS){ let a = M.porMes.get(m.ym); if (!a){ a=[]; M.porMes.set(m.ym,a); } a.push(m); }
+  }
+  return M.porMes;
+}
+const meses = () => { const M = memo(); return M.meses || (M.meses = [...indicePorMes().keys()].sort()); };
+const movsMes = ym => indicePorMes().get(ym) || [];
 function resumenMes(ym){
-  const ms = movsMes(ym);
+  const M = memo();
+  if (!M.res.has(ym)) M.res.set(ym, resumenDe(movsMes(ym)));
+  return M.res.get(ym);
+}
+// resumen de los días 1..dia de un mes (para comparar el mes en curso a la misma fecha)
+const resumenHastaDia = (ym, dia) => resumenDe(movsMes(ym).filter(m=>+m.fecha.slice(8,10)<=dia));
+function resumenDe(ms){
   let ingReal=0, gasReal=0, intIn=0, intOut=0;
   const porGrupo={}, porCat={}, porIng={};
   for (const m of ms){
@@ -844,10 +912,9 @@ const saldoConfigurado = () => (META && META.saldo && META.saldo.fecha && META.s
 /* Movimientos agregados por día, en orden, con el acumulado corrido desde el principio.
    Se cachea porque se consulta muchas veces por render; basta con invalidar cuando cambia
    el número de movimientos (los importes de un movimiento ya existente no se editan). */
-let _diasCache=null, _diasCacheKey='';
 function diasConMovs(){
-  const key = MOVS.length+'';
-  if (_diasCache && _diasCacheKey===key) return _diasCache;
+  const M = memo();
+  if (M.dias) return M.dias;
   const porDia = new Map();
   for (const m of MOVS){
     let d = porDia.get(m.fecha);
@@ -858,7 +925,7 @@ function diasConMovs(){
   const arr = [...porDia.values()].sort((a,b)=>a.fecha.localeCompare(b.fecha));
   let acc=0;
   for (const d of arr){ d.entra=r2(d.entra); d.sale=r2(d.sale); d.neto=r2(d.neto); acc=r2(acc+d.neto); d.acum=acc; }
-  _diasCache=arr; _diasCacheKey=key;
+  M.dias = arr;
   return arr;
 }
 const diaPorFecha = f => diasConMovs().find(d=>d.fecha===f) || null;
@@ -967,6 +1034,7 @@ function proyeccionFinMes(){
 /* ============ VISTAS ============ */
 const $ = s => document.querySelector(s);
 function render(){
+  invalidarDatos();
   try{
     renderNav();
     ({resumen:vResumen, saldo:vSaldo, movimientos:vMovs, analisis:vAnalisis, simulador:vSimulador, presupuesto:vPresupuesto, bandeja:vBandeja, importar:vImportar, ajustes:vAjustes})[vista]();
@@ -1064,7 +1132,7 @@ function vResumen(){
     <div class="kpis">
       <div class="kpi"><div class="ic" style="background:var(--ingreso-bg)"><svg style="stroke:var(--ingreso)" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div><div class="lbl">Ingresos</div><div class="val pos">${fmtEUR(R.ingReal)}</div></div>
       <div class="kpi"><div class="ic" style="background:var(--gasto-bg)"><svg style="stroke:var(--gasto)" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div><div class="lbl">Gasto real</div><div class="val neg">${fmtEUR(R.gasReal)}</div></div>
-      <div class="kpi"><div class="ic" style="background:var(--marca-bg)"><svg style="stroke:var(--marca)" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg></div><div class="lbl">Balance</div><div class="val" style="color:var(--marca)">${fmtEUR(balance)}</div><div class="sub">${tasa!=null?tasa+'% de ahorro':''}</div></div>
+      <div class="kpi"><div class="ic" style="background:var(--marca-bg)"><svg style="stroke:var(--marca)" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg></div><div class="lbl">Balance</div><div class="val" style="color:var(--marca)">${fmtEUR(balance)}</div><div class="sub">${esMesEnCurso(mesSel)?'mes en curso':tasa!=null?tasa+'% de ahorro':''}</div></div>
     </div>
     ${htmlComposicionBalance(R, balance, netoInterno)}
     ${htmlComparativaGasto(mesSel)}
@@ -1093,7 +1161,7 @@ function vResumen(){
         <div class="barra"><div class="fill" style="width:100%;background:var(--plan)"></div></div>
         <div class="tiny muted" style="margin-top:8px">Este importe cuenta en el gasto del mes pero aún no tiene categoría. Toca para revisarlo en la bandeja.</div>
       </div>`;
-      return `<div class="card grupo ${abierto?'abierto':''}" onclick="toggleGrupo('${esc(g)}')">
+      return `<div class="card grupo ${abierto?'abierto':''}" data-g="${esc(g)}" onclick="toggleGrupo(this.dataset.g)">
         <div class="row"><span class="gnom"><span class="gic">${iconoGrupo(g)}</span>${esc(g)}</span><span class="mono">${fmtEUR(v)}${plan?` <span class="micro muted">/ ${fmtEUR(plan)}</span>`:''}</span></div>
         <div class="barra"><div class="fill" style="width:${pct}%;background:${color}"></div>${plan&&v>plan?'':plan?`<div class="marca" style="left:calc(100% - 2px)"></div>`:''}</div>
         ${abierto?`<div class="catlist">${cats.map(x=>`<div class="catrow" onclick="event.stopPropagation();verCategoria('${x.cid}')"><span>${esc(x.c?x.c.nombre:'Sin clasificar')}</span><span class="mono">${fmtEUR(x.cv)}</span></div>`).join('')}</div>`:''}
@@ -1130,7 +1198,10 @@ function htmlComparativaGasto(ym){
       <div class="tiny muted" style="margin-top:2px">Aún no hay un mes anterior con el que comparar.</div>
     </div>`;
   }
-  const gastoAnterior = resumenMes(ymAnterior).gasReal;
+  // mes en curso: se compara con los mismos días del mes anterior, no con el mes completo
+  const enCurso = esMesEnCurso(ym);
+  const dia = new Date().getDate();
+  const gastoAnterior = enCurso ? resumenHastaDia(ymAnterior, dia).gasReal : resumenMes(ymAnterior).gasReal;
   const diff = r2(gastoMes - gastoAnterior);
   const pct = gastoAnterior>0 ? Math.round(diff/gastoAnterior*100) : null;
   const peor = diff>0; // más gasto que el mes anterior
@@ -1143,19 +1214,19 @@ function htmlComparativaGasto(ym){
     const esMesSel = m===ym;
     return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
       <div style="width:100%;height:36px;display:flex;align-items:flex-end">
-        <div style="width:100%;border-radius:3px 3px 0 0;height:${h}%;background:${esMesSel?'var(--gasto)':'var(--line)'}" title="${nombreMesCorto(m)}: ${fmtEUR(valores[i])}"></div>
+        <div style="width:100%;border-radius:3px 3px 0 0;height:${h}%;background:${esMesSel?'var(--gasto)':'var(--line)'};opacity:${esMesEnCurso(m)?0.55:1}" title="${nombreMesCorto(m)}: ${fmtEUR(valores[i])}${esMesEnCurso(m)?' (en curso)':''}"></div>
       </div>
       <span class="tiny muted">${nombreMesCorto(m)}</span>
     </div>`;
   }).join('');
   return `<div class="card">
     <div class="row" style="align-items:baseline">
-      <span class="micro muted">Gasto este mes vs mes anterior</span>
+      <span class="micro muted">${enCurso?`Gasto del 1 al ${dia} vs mismos días del mes anterior`:'Gasto este mes vs mes anterior'}</span>
       <span class="micro mono ${peor?'neg':'pos'}">${diff>=0?'+':''}${fmtEUR(diff)}${pct!=null?` (${diff>=0?'+':''}${pct}%)`:''}</span>
     </div>
     <div class="row" style="margin-top:4px;align-items:baseline">
       <span class="serif" style="font-size:20px;font-weight:600">${fmtEUR(gastoMes)}</span>
-      <span class="tiny muted">vs ${fmtEUR(gastoAnterior)} en ${nombreMesCorto(ymAnterior)}</span>
+      <span class="tiny muted">vs ${fmtEUR(gastoAnterior)} en ${nombreMesCorto(ymAnterior)}${enCurso?` (1–${dia})`:''}</span>
     </div>
     ${serieCompleta.length>1?`<div style="display:flex;gap:6px;margin-top:12px">${barras}</div>`:''}
   </div>`;
@@ -1490,11 +1561,19 @@ function vSaldo(){
         ${saldoDiaAbierto===p.fecha?`<div class="dia-movs">${htmlListaMovs([...p.dia.movs].sort((a,b)=>Math.abs(b.importe)-Math.abs(a.importe)))}</div>`:''}
       `).join(''):'<div class="vacio">Sin movimientos en este periodo.</div>'}
     </div>`;
-  setTimeout(pintarSaldo, 30);
+  pintarConGraficos(pintarSaldo);
 }
 function toggleDiaSaldo(f){ saldoDiaAbierto = saldoDiaAbierto===f?null:f; render(); }
 
 let saldoChart=null;
+/* Descarga Chart.js la primera vez que hace falta y pinta. Si no hay red, lo dice en lugar del gráfico. */
+function pintarConGraficos(fn){
+  cargarLib('chart').then(()=>requestAnimationFrame(fn)).catch(()=>{
+    document.querySelectorAll('#main canvas').forEach(cv=>{
+      const p = cv.parentElement; if (p) p.innerHTML = '<div class="vacio micro">No se pudieron cargar los gráficos. Revisa la conexión.</div>';
+    });
+  });
+}
 function pintarSaldo(){
   const el = document.getElementById('ch-saldo');
   if (!el || typeof Chart==='undefined') return;
@@ -1683,7 +1762,6 @@ function nombreMesCorto(ym){ const [y,m]=ym.split('-'); return MESES[+m-1].slice
 function vAnalisis(){
   const ms = meses();
   if (!ms.length){ $('#main').innerHTML='<div class="vacio">Sin datos todavía. Importa un extracto primero.</div>'; return; }
-  const opciones = [6,12,24,ms.length].filter((v,i,a)=>a.indexOf(v)===i && v<=ms.length || v===ms.length);
   $('#main').innerHTML = `
     <h2 class="seccion">Evolución</h2>
     <div class="filtros">
@@ -1705,60 +1783,69 @@ function vAnalisis(){
       <span style="color:var(--marca)">›</span>
     </div>
     ${htmlRecurrentes()}`;
-  // pintar tras insertar el DOM
-  setTimeout(pintarGraficas, 30);
+  pintarConGraficos(pintarGraficas);
 }
 
 /* Simulador: parte del gasto medio real por categoría (12m) y aplica recortes para ver
    cuánto se ahorraría al mes y al año. Los recortes viven en simRecortes (no se guardan). */
 let simRecortes = {};   // {catId: porcentaje 0-100}
+let simCats = [];
+// gasto neto medio (cargos menos reembolsos) por categoría en los 12 últimos meses CERRADOS
 function gastoMedioCategoria(){
-  const serie = serieMeses(12);
-  const suma = {}, cuenta = serie.length || 1;
-  for (const m of MOVS){
-    if (!serie.includes(m.ym) || m.importe>=0 || !m.categoriaId) continue;
-    const c = catById(m.categoriaId);
-    if (!c || c.tipo!=='gasto') continue;
-    suma[m.categoriaId] = (suma[m.categoriaId]||0) + (-m.importe);
+  const serie = serieMeses(13).filter(ym=>!esMesEnCurso(ym)).slice(-12);
+  const n = serie.length || 1, suma = {};
+  for (const ym of serie){
+    for (const [cid,v] of Object.entries(resumenMes(ym).porCat)){
+      const c = catById(cid);
+      if (!c || c.tipo!=='gasto') continue;
+      suma[cid] = (suma[cid]||0) + v;
+    }
   }
-  const arr = Object.entries(suma).map(([cid,tot])=>({cid, media:tot/cuenta, c:catById(cid)}))
+  return Object.entries(suma).map(([cid,tot])=>({cid, media:tot/n, c:catById(cid)}))
     .filter(x=>x.media>=10).sort((a,b)=>b.media-a.media);
-  return arr;
+}
+function simTotales(){
+  const base = simCats.reduce((s,x)=>s+x.media,0);
+  const ahorro = simCats.reduce((s,x)=>s + x.media*((simRecortes[x.cid]||0)/100), 0);
+  return {base, ahorro, nuevo: base-ahorro};
 }
 function vSimulador(){
-  const cats = gastoMedioCategoria();
-  if (!cats.length){ $('#main').innerHTML='<div class="vacio">Necesito algunos meses de gastos para simular.</div>'; return; }
-  const gastoBase = cats.reduce((s,x)=>s+x.media,0);
-  const ahorroMes = cats.reduce((s,x)=>s + x.media*((simRecortes[x.cid]||0)/100), 0);
-  const nuevoGasto = gastoBase - ahorroMes;
-  const activos = Object.entries(simRecortes).filter(([,v])=>v>0);
+  simCats = gastoMedioCategoria();
+  if (!simCats.length){ $('#main').innerHTML='<div class="vacio">Necesito algunos meses de gastos para simular.</div>'; return; }
+  const t = simTotales();
+  const hayRecortes = Object.values(simRecortes).some(v=>v>0);
   $('#main').innerHTML = `
     <h2 class="seccion">Simulador de ahorro 🧮</h2>
     <div class="card" style="background:var(--marca-bg);box-shadow:none">
       <div class="micro muted">Si mantienes estos recortes, ahorrarías</div>
-      <div class="serif" style="font-size:30px;font-weight:600;color:var(--marca);letter-spacing:-0.01em">${fmtEUR(ahorroMes)}<span style="font-size:16px">/mes</span></div>
-      <div class="row" style="margin-top:4px"><span class="micro muted">Al año</span><span class="mono" style="color:var(--marca);font-weight:600">${fmtEUR(ahorroMes*12)}</span></div>
-      <div class="row"><span class="micro muted">Gasto mensual: ${fmtEUR(gastoBase)} → ${fmtEUR(nuevoGasto)}</span></div>
-      ${activos.length?`<button class="btn sec" style="margin-top:10px;padding:7px 12px;font-size:13px" onclick="simReset()">Quitar recortes</button>`:''}
+      <div class="serif" style="font-size:30px;font-weight:600;color:var(--marca);letter-spacing:-0.01em"><span id="sim-mes">${fmtEUR(t.ahorro)}</span><span style="font-size:16px">/mes</span></div>
+      <div class="row" style="margin-top:4px"><span class="micro muted">Al año</span><span class="mono" id="sim-anio" style="color:var(--marca);font-weight:600">${fmtEUR(t.ahorro*12)}</span></div>
+      <div class="row"><span class="micro muted" id="sim-gasto">Gasto mensual: ${fmtEUR(t.base)} → ${fmtEUR(t.nuevo)}</span></div>
+      <button class="btn sec" id="sim-reset" ${hayRecortes?'':'hidden'} style="margin-top:10px;padding:7px 12px;font-size:13px" onclick="simReset()">Quitar recortes</button>
     </div>
-    <p class="micro muted" style="margin:0 4px 12px">Mueve el recorte de cada categoría y mira cuánto ahorrarías. Se basa en tu gasto medio de los últimos 12 meses. Es una simulación: no cambia tus datos ni tu presupuesto.</p>
-    ${cats.map(x=>{
+    <p class="micro muted" style="margin:0 4px 12px">Mueve el recorte de cada categoría y mira cuánto ahorrarías. Se basa en tu gasto neto medio de los últimos 12 meses cerrados. Es una simulación: no cambia tus datos ni tu presupuesto.</p>
+    ${simCats.map(x=>{
       const pct = simRecortes[x.cid]||0;
-      const ahorra = x.media*(pct/100);
       return `<div class="card" style="padding:13px 15px">
         <div class="row" style="margin-bottom:8px"><span class="gnom"><span class="gic">${iconoGrupo(x.c?.grupo)}</span>${esc(x.c?.nombre||'?')}</span>
           <span class="mono micro">${fmtEUR(x.media)}<span class="muted">/mes</span></span></div>
         <div style="display:flex;align-items:center;gap:10px">
-          <input type="range" min="0" max="100" step="5" value="${pct}" oninput="simSet('${x.cid}',this.value)" style="flex:1">
-          <span class="mono" style="width:82px;text-align:right;font-size:13px">${pct>0?`−${pct}% · ${fmtEUR(ahorra)}`:'sin recorte'}</span>
+          <input type="range" min="0" max="100" step="5" value="${pct}" aria-label="Recorte en ${esc(x.c?.nombre||'')}" oninput="simSet('${x.cid}',this.value)" style="flex:1">
+          <span class="mono" id="simlbl-${x.cid}" style="width:96px;text-align:right;font-size:13px">${pct>0?`−${pct}% · ${fmtEUR(x.media*pct/100)}`:'sin recorte'}</span>
         </div>
       </div>`;
     }).join('')}`;
 }
+// Al arrastrar solo se actualizan las cifras: repintar la vista entera soltaba el deslizador en móvil.
 function simSet(cid,val){
-  simRecortes[cid] = +val;
-  // actualizar solo los totales sin re-render completo (para no perder el foco del slider)
-  render();
+  const pct = +val; simRecortes[cid] = pct;
+  const x = simCats.find(c=>c.cid===cid);
+  const set = (id,txt)=>{ const e=document.getElementById(id); if (e) e.textContent = txt; };
+  if (x) set('simlbl-'+cid, pct>0 ? `−${pct}% · ${fmtEUR(x.media*pct/100)}` : 'sin recorte');
+  const t = simTotales();
+  set('sim-mes', fmtEUR(t.ahorro)); set('sim-anio', fmtEUR(t.ahorro*12));
+  set('sim-gasto', `Gasto mensual: ${fmtEUR(t.base)} → ${fmtEUR(t.nuevo)}`);
+  const r = document.getElementById('sim-reset'); if (r) r.hidden = !Object.values(simRecortes).some(v=>v>0);
 }
 function simReset(){ simRecortes = {}; render(); }
 
@@ -1828,7 +1915,7 @@ function detectarRecurrentes(){
   // Se acota a los últimos 24 meses cerrados: de sobra para detectar recurrencia (mínimo 6
   // meses) y para la comparación interanual (necesita ~13), sin recorrer un histórico que solo
   // crece con los años en cada render del Resumen.
-  const ventana = new Set(serieMeses(24));
+  const ventana = new Set(serieMeses(25).filter(ym=>!esMesEnCurso(ym)).slice(-24)); // solo meses cerrados
   const gastos = MOVS.filter(m=>m.importe<0 && ventana.has(m.ym));
   const grupos = {};
   for (const m of gastos){
@@ -1983,9 +2070,9 @@ function htmlFlujosEvolucion(){
 
 
 function pintarGraficas(){
-  if (typeof Chart==='undefined'){ return; }
+  if (typeof Chart==='undefined' || !document.getElementById('ch-flujo')){ return; }
   const {serie, res, topGrupos, resto} = datosAnalisis();
-  const labels = serie.map(nombreMesCorto);
+  const labels = serie.map(ym=>nombreMesCorto(ym)+(esMesEnCurso(ym)?'*':''));
   const css = getComputedStyle(document.documentElement);
   const cIng = css.getPropertyValue('--ingreso').trim(), cGas = css.getPropertyValue('--gasto').trim();
   const cInk = css.getPropertyValue('--ink').trim(), cMuted = css.getPropertyValue('--muted').trim();
@@ -2009,7 +2096,8 @@ function pintarGraficas(){
     options:{...baseOpts(), plugins:{...baseOpts().plugins, legend:{display:true, position:'bottom', labels:{boxWidth:10,font:{size:10},color:cMuted}}}}
   });
   // 2) tasa de ahorro
-  const tasa = res.map(x=> x.r.ingReal>0 ? Math.round(x.r.balance/x.r.ingReal*100) : 0);
+  // el mes en curso no tiene tasa (sin nómina todavía daría porcentajes absurdos)
+  const tasa = res.map(x=> esMesEnCurso(x.ym) ? null : x.r.ingReal>0 ? Math.round(x.r.balance/x.r.ingReal*100) : 0);
   anChart2 = new Chart(document.getElementById('ch-ahorro'), {
     type:'line',
     data:{labels, datasets:[{label:'Ahorro', data:tasa, borderColor:cIng, backgroundColor:'rgba(30,107,79,0.12)', fill:true, tension:0.3, pointRadius:2}]},
@@ -2030,12 +2118,13 @@ function pintarGraficas(){
     + (resto.length?`<span><span class="dot" style="background:${PALETA_GRUPOS[9]}"></span>Otros grupos</span>`:'');
   const lg = document.getElementById('leyenda-grupos'); if(lg) lg.innerHTML = leyenda;
 
-  // mini-resumen del periodo
-  const ing = res.reduce((s,x)=>s+x.r.ingReal,0), gas = res.reduce((s,x)=>s+x.r.gasReal,0);
-  const bal = res.reduce((s,x)=>s+x.r.balance,0);
-  const mesesN = res.length;
+  // mini-resumen del periodo: solo meses cerrados
+  const resC = res.filter(x=>!esMesEnCurso(x.ym));
+  const ing = resC.reduce((s,x)=>s+x.r.ingReal,0), gas = resC.reduce((s,x)=>s+x.r.gasReal,0);
+  const bal = resC.reduce((s,x)=>s+x.r.balance,0);
+  const mesesN = resC.length || 1;
   const ar = document.getElementById('an-resumen');
-  if (ar) ar.innerHTML = `<div class="card"><div class="micro muted">Medias del periodo (${mesesN} meses)</div>
+  if (ar) ar.innerHTML = `<div class="card"><div class="micro muted">Medias del periodo (${mesesN} meses cerrados${res.length>resC.length?' · * = mes en curso':''})</div>
     <div class="row" style="margin-top:6px"><span>Ingreso medio/mes</span><span class="mono pos">${fmtEUR(ing/mesesN)}</span></div>
     <div class="row"><span>Gasto medio/mes</span><span class="mono neg">${fmtEUR(gas/mesesN)}</span></div>
     <div class="row"><span>Balance medio/mes</span><span class="mono ${bal>=0?'pos':'neg'}">${fmtEUR(bal/mesesN)}</span></div>
@@ -2195,18 +2284,16 @@ async function fijarPlan(catId, valor){
   const n = parseFloat(v);
   if (valor.trim()==='' || isNaN(n)){ c.planManual = null; }
   else { c.planManual = Math.round(n); }
-  c.planMes = planEfectivo(c); // mantiene compatibilidad con el resumen
   await guardarConfig();
   render();
 }
 async function quitarPlan(catId){
   const c = catById(catId); if(!c) return;
-  c.planManual = null; c.planMes = planEfectivo(c);
+  c.planManual = null;
   await guardarConfig(); render();
 }
 async function recalcularYGuardar(){
   const n = recalcularPlanes();
-  for (const c of CATS) c.planMes = planEfectivo(c);
   await guardarConfig();
   alert('Plan calculado actualizado para '+n+' categorías desde tus últimos 12 meses.');
   render();
@@ -2252,27 +2339,40 @@ function vBandejaGrupos(cabecera){
   window.__grupos = gs;
 }
 
+/* Tras crear una regla, recalcula con el motor (categorizar) los movimientos que la contienen, para
+   que el resultado sea el mismo venga de donde venga la regla. forzarManuales = categoría que se
+   impone también a los corregidos a mano (solo cuando el usuario lo marca en la hoja). */
+function reaplicarClave(clave, forzarManuales=null, excluirId=null){
+  const out = [];
+  for (const x of MOVS){
+    if (x.id===excluirId || !(x.descripcion||'').toLowerCase().includes(clave)) continue;
+    const antesCat = x.categoriaId, antesRev = x.revisado;
+    if (x.via==='manual'){
+      if (!forzarManuales) continue;
+      x.categoriaId = forzarManuales; x.flujo = flujoDe(forzarManuales);
+    } else aplicarCategoria(x);
+    x.revisado = true;
+    if (x.categoriaId!==antesCat || x.revisado!==antesRev) out.push(x);
+  }
+  return out;
+}
 async function asignarGrupo(gi){
   const g = window.__grupos[gi];
   const sel = document.getElementById('gsel-'+gi);
   if (!g || !sel.value) return;
   const cat = sel.value, fl = flujoDe(cat);
   for (const m of g.movs){ m.categoriaId=cat; m.via='manual'; m.revisado=true; m.flujo=fl; }
-  await dbPutAll(g.movs);
+  const guardar = [...g.movs];
   const chk = document.getElementById('gregla-'+gi);
   if (chk && chk.checked){
     const clave = (g.tipo==='persona' ? g.clave : g.clave.slice(0,30)).toLowerCase().trim();
     const v = claveValida(clave, REGLAS);
     if (v.ok){
-      REGLAS.comercios[v.clave] = cat; guardarConfig();
-      const extra=[];
-      for (const x of MOVS){
-        if (x.via==='manual') continue;
-        if ((x.descripcion||'').toLowerCase().includes(v.clave)){ x.categoriaId=cat; x.via='dict'; x.flujo=fl; x.revisado=true; extra.push(x); }
-      }
-      if (extra.length) await dbPutAll(extra);
+      REGLAS.comercios[v.clave] = cat; await guardarConfig();
+      guardar.push(...reaplicarClave(v.clave));
     }
   }
+  await dbPutAll(guardar);
   render();
 }
 
@@ -2321,20 +2421,12 @@ async function guardarRegla(id){
   const v = claveValida(inp.value, REGLAS);
   if (!v.ok){ alert(v.motivo); return; }
   REGLAS.comercios[v.clave] = m.categoriaId;
-  guardarConfig();
-  // reaplica a todos los no manuales que coincidan
-  const afectados=[];
-  for (const x of MOVS){
-    if (x.via==='manual') continue;
-    if ((x.descripcion||'').toLowerCase().includes(v.clave)){
-      x.categoriaId=m.categoriaId; x.via='dict'; x.flujo=flujoDe(m.categoriaId); x.revisado=true;
-      afectados.push(x);
-    }
-  }
+  await guardarConfig();
+  // reaplica con el motor a todos los no manuales que coincidan
+  const afectados = reaplicarClave(v.clave);
   if (afectados.length) await dbPutAll(afectados);
-  renderTrasBandeja(afectados.length);
+  render();
 }
-function renderTrasBandeja(n){ render(); }
 
 function vImportar(){
   $('#main').innerHTML = `
@@ -2349,6 +2441,7 @@ function vImportar(){
   dz.ondragover = e=>{e.preventDefault(); dz.classList.add('over');};
   dz.ondragleave = ()=>dz.classList.remove('over');
   dz.ondrop = e=>{e.preventDefault(); dz.classList.remove('over'); onFichero(e.dataTransfer.files);};
+  cargarLib('xlsx').catch(()=>{});   // se adelanta la descarga mientras eliges el fichero
 }
 async function onFichero(files){
   if (!files || !files.length) return;
@@ -2477,23 +2570,55 @@ function exportarBackup(){
   a.download = 'economia-casa-backup-'+new Date().toISOString().slice(0,10)+'.json';
   a.click(); URL.revokeObjectURL(a.href);
 }
+function validarBackup(d){
+  if (!d || !Array.isArray(d.movimientos) || !Array.isArray(d.categorias) || !d.reglas) return 'El fichero no parece una copia de esta herramienta.';
+  if (!d.reglas.comercios || !Array.isArray(d.reglas.palabrasClave)) return 'La copia no trae las reglas completas.';
+  if (d.categorias.some(c=>!c || !c.id || !['gasto','ingreso','interno'].includes(c.tipo))) return 'Alguna categoría de la copia está dañada.';
+  const fechaOk = /^\d{4}-\d{2}-\d{2}$/;
+  const mal = d.movimientos.findIndex(m=>!m || typeof m.id!=='string' || !fechaOk.test(m.fecha||'') || typeof m.importe!=='number' || !isFinite(m.importe));
+  if (mal>=0) return `El movimiento nº ${mal+1} de la copia está incompleto o dañado.`;
+  const ids = new Set(d.categorias.map(c=>c.id));
+  const raro = d.movimientos.find(m=>m.categoriaId && !ids.has(m.categoriaId));
+  if (raro) return `El movimiento del ${raro.fecha} usa una categoría que no está en la copia (${raro.categoriaId}).`;
+  return null;
+}
 async function restaurarBackup(files){
   if (!files.length) return;
+  let data;
   try{
-    const data = JSON.parse(await files[0].text());
-    if (!data.movimientos || !data.categorias) throw new Error('El fichero no parece una copia de esta herramienta.');
-    if (!confirm(`La copia tiene ${data.movimientos.length} movimientos. Sustituirá todo lo actual. ¿Continuar?`)) return;
+    data = JSON.parse(await files[0].text());
+    const err = validarBackup(data);
+    if (err) throw new Error(err);
+  }catch(err){ alert('No se pudo restaurar: '+err.message); return; }
+  if (!confirm(`La copia tiene ${data.movimientos.length} movimientos. Sustituirá todo lo actual. ¿Continuar?`)) return;
+  try{
+    importando = true;                                  // sin repintados intermedios ni listener
+    if (escuchaMovs){ escuchaMovs(); escuchaMovs=null; }
+    bannerSync('Restaurando copia…');
     await dbClear();
-    MOVS = data.movimientos; CATS = data.categorias; REGLAS = data.reglas; META = data.meta||META;
-    reindexMovs();
-    await dbPutAll(MOVS); guardarConfig(); render();
-  }catch(err){ alert('No se pudo restaurar: '+err.message); }
+    MOVS = data.movimientos.map(m=>({...m, ym:m.fecha.slice(0,7)}));
+    reindexMovs(); invalidarDatos();
+    CATS = data.categorias; REGLAS = data.reglas; META = data.meta || META;
+    nuevaEpoca();                                       // los demás dispositivos vaciarán su caché
+    await guardarConfig();
+    await dbPutAll(MOVS);
+    bannerSync('');
+  }catch(err){ bannerSync(''); alert('No se pudo restaurar: '+err.message); }
+  finally{ importando=false; if (UID && !escuchaMovs) escucharMovimientos(); render(); }
 }
 async function borrarTodo(){
-  if (!confirm('Se borrarán todos los movimientos y reglas aprendidas. ¿Seguro?')) return;
+  if (!confirm('Se borrarán todos los movimientos, reglas aprendidas y configuración. ¿Seguro?')) return;
   if (!confirm('Última confirmación: esta acción no se puede deshacer sin una copia de seguridad.')) return;
-  await dbClear(); localStorage.removeItem(LS.cats); localStorage.removeItem(LS.reglas); localStorage.removeItem(LS.meta);
-  MOVS=[]; MOVS_IDX.clear(); cargarConfig(); render();
+  try{
+    importando = true;
+    if (escuchaMovs){ escuchaMovs(); escuchaMovs=null; }
+    await dbClear();
+    await Promise.all(['config/categorias','config/reglas','config/meta'].map(p=>FS.doc(p).delete()));
+    MOVS=[]; MOVS_IDX.clear(); invalidarDatos();
+    await cargarConfig();                               // vuelve a la configuración básica y la guarda
+    nuevaEpoca(); await guardarConfig();
+  }catch(e){ alert('No se pudo borrar todo: '+e.message); }
+  finally{ importando=false; if (UID && !escuchaMovs) escucharMovimientos(); render(); }
 }
 async function recategorizarTodo(){
   const afectados=[];
@@ -2557,12 +2682,8 @@ async function guardarHoja(id){
     const clave = $('#hoja').dataset.clave;
     const v = claveValida(clave, REGLAS);
     if (v.ok){
-      REGLAS.comercios[v.clave] = cat; guardarConfig();
-      const fl = flujoDe(cat);
-      for (const x of MOVS){
-        if (x.id===id) continue;
-        if ((x.descripcion||'').toLowerCase().includes(v.clave)){ x.categoriaId=cat; x.via='dict'; x.flujo=fl; x.revisado=true; guardar.push(x); }
-      }
+      REGLAS.comercios[v.clave] = cat; await guardarConfig();
+      guardar.push(...reaplicarClave(v.clave, cat, id));   // el usuario aceptó sobrescribir también los manuales
     }
   }
   await dbPutAll(guardar);
@@ -2593,7 +2714,17 @@ async function hacerLogin(){
     err.textContent = msg;
   } finally { btn.disabled=false; btn.textContent='Entrar'; }
 }
-async function cerrarSesion(){ localStorage.removeItem(LS_ACTIVIDAD); await AUTH.signOut(); location.reload(); }
+/* Salir = este dispositivo deja de guardar tus datos: se vacía la caché de Firestore y las claves
+   eco.* de localStorage. Antes se comprueba que no quedan cambios sin subir. */
+async function cerrarSesion(){
+  const subido = await Promise.race([FS.waitForPendingWrites().then(()=>true).catch(()=>true), new Promise(r=>setTimeout(()=>r(false), 4000))]);
+  if (!subido && !confirm('Hay cambios que aún no se han subido a la nube (¿sin conexión?). Si sales ahora se perderán. ¿Salir igualmente?')) return;
+  saliendo = true;              // que ningún clic posterior vuelva a escribir en localStorage
+  bannerSync('Cerrando sesión y borrando los datos de este dispositivo…');
+  await limpiarDatosLocales();
+  try { await AUTH.signOut(); } catch(e){}
+  location.reload();
+}
 
 /* ---- Caducidad de sesión por inactividad (1 hora) ----
    Pasada una hora sin interacción con la app, se cierra la sesión y hay que volver a
@@ -2602,7 +2733,8 @@ async function cerrarSesion(){ localStorage.removeItem(LS_ACTIVIDAD); await AUTH
 const SESION_MAX_MS = 60*60*1000;
 const LS_ACTIVIDAD = 'eco.ultimaActividad';
 let sesionCaducando = false;
-function marcarActividad(){ try{ localStorage.setItem(LS_ACTIVIDAD, String(Date.now())); }catch(e){} }
+let saliendo = false;
+function marcarActividad(){ if (saliendo || !UID) return; try{ localStorage.setItem(LS_ACTIVIDAD, String(Date.now())); }catch(e){} }
 function sesionCaducada(){
   const v = +(localStorage.getItem(LS_ACTIVIDAD)||0);
   return v>0 && (Date.now()-v) > SESION_MAX_MS;
@@ -2641,23 +2773,25 @@ AUTH.onAuthStateChanged(async user => {
     await AUTH.signOut();
     return;
   }
-  marcarActividad();
   UID = user.uid;
+  marcarActividad();
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('topbar').innerHTML =
     `<div><h1>Economía de casa</h1><div class="saludo">${saludoTexto(user.email)} · <button class="salir" onclick="cerrarSesion()">salir</button></div></div>`;
   try {
-    DB = await abrirDB();
+    try { indexedDB.deleteDatabase('economia-casa'); } catch(e){}   // caché propia de versiones anteriores
+    document.getElementById('main').innerHTML = '<div class="vacio">Cargando tus datos…</div>';
     await cargarConfig();
-    MOVS = await cacheGetAll(); reindexMovs();
-    render();                    // arranque instantáneo desde la caché local
+    if (!(await comprobarEpoca())) return;
+    MOVS = await cargarMovimientos(); reindexMovs(); invalidarDatos();
+    render();                    // desde la caché del dispositivo (o descarga completa la primera vez)
     if (seedActualizada && MOVS.length){
       const afectados=[];
       for (const m of MOVS){ if (m.via==='manual') continue; const antes=m.categoriaId; aplicarCategoria(m); if (m.categoriaId!==antes) afectados.push(m); }
       if (afectados.length) await dbPutAll(afectados);
     }
-    escucharMovimientos();       // sincronización en vivo con la nube (tiempo real)
+    escucharMovimientos();       // sincronización en vivo, solo de lo modificado
     escucharConfig();
   } catch(e){
     document.getElementById('main').innerHTML = `<div class="card"><strong>Error al iniciar.</strong><div class="tiny mono" style="color:var(--gasto);margin-top:6px">${esc(e.message)}</div></div>`;
