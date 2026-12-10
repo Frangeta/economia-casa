@@ -617,7 +617,7 @@ function escucharConfig(){
     if (!doc.exists || doc.metadata.hasPendingWrites) return; // ignora ecos de escrituras propias
     const v = doc.data().v;
     if (path.endsWith('categorias')){ CATS = v; invalidarDatos(); }
-    else if (path.endsWith('reglas')) REGLAS = v;
+    else if (path.endsWith('reglas')) REGLAS = reglasDesdeFirestore(v);
     else {
       META = v;
       if (v && v.epoca && v.epoca!==localStorage.getItem(LS_EPOCA)){ comprobarEpoca(); return; }
@@ -633,16 +633,28 @@ let configFiable = false, ERROR_CONFIG = '';   // true solo si la configuración
 async function cargarConfig(){
   // Config compartida vive en Firestore: config/categorias, config/reglas, config/meta
   let cfgCat=null, cfgReg=null, cfgMeta=null, lecturaOk=false, errorConfig='';
-  for (const k of Object.values(LS)) localStorage.removeItem(k); // copias antiguas en claro (incluían el IBAN)
   try {
     const [c,r,m] = await Promise.all([
       FS.doc('config/categorias').get(), FS.doc('config/reglas').get(), FS.doc('config/meta').get()
     ]);
     if (c.exists) cfgCat = c.data().v;
-    if (r.exists) cfgReg = r.data().v;
+    if (r.exists) cfgReg = reglasDesdeFirestore(r.data().v);
     if (m.exists) cfgMeta = m.data().v;
     lecturaOk = true;
   } catch(e){ console.error('cargarConfig: fallo leyendo Firestore (se usa la semilla, sin guardarla)', e); errorConfig = ERROR_CONFIG = e.code||e.message||'error'; }
+  // Rescate: versiones anteriores nunca subieron reglas ni meta a la nube; si este dispositivo
+  // aún conserva su copia en localStorage, se usa y se sube.
+  const legado = k => { try { return JSON.parse(localStorage.getItem(k)||'null'); } catch(e){ return null; } };
+  let rescatado = false;
+  if (lecturaOk){
+    if (!cfgCat && legado(LS.cats))  { cfgCat = legado(LS.cats); rescatado = true; }
+    if (!cfgReg && legado(LS.reglas)){ cfgReg = legado(LS.reglas); rescatado = true; }
+    if (!cfgMeta && legado(LS.meta)) { cfgMeta = legado(LS.meta); rescatado = true; }
+  }
+  const faltan = [cfgCat, cfgReg, cfgMeta].filter(x=>!x).length;
+  // Faltan unos documentos sí y otros no: no es una instalación nueva, es una configuración
+  // incompleta. No se usa la semilla para nada que se guarde.
+  if (lecturaOk && faltan>0 && faltan<3){ lecturaOk = false; errorConfig = ERROR_CONFIG = 'configuración incompleta en la nube: restaura la copia de seguridad desde Ajustes'; }
   configFiable = lecturaOk;
 
   CATS = cfgCat || SEED.categorias.map(c=>({...c}));
@@ -679,24 +691,34 @@ async function cargarConfig(){
   }
   // Si no se pudo leer la configuración (p. ej. primera apertura sin red), no se guarda la semilla:
   // sobrescribiría en la nube tus categorías y reglas reales.
-  if (seedActualizada && lecturaOk) await guardarConfig();
+  if ((seedActualizada || rescatado) && lecturaOk){
+    const ok = await guardarConfig();
+    if (ok && rescatado) for (const k of Object.values(LS)) localStorage.removeItem(k);  // ya está en la nube
+  }
   if (!lecturaOk) bannerSync('No se pudo leer tu configuración de la nube ('+errorConfig+'). No se recategoriza nada hasta que se pueda leer.');
 }
+/* Firestore no admite arrays dentro de arrays, y palabrasClave es [[cat,[kw…]], …]. Por eso
+   config/reglas nunca llegó a guardarse en la nube (ni config/meta, que iba detrás en la misma
+   llamada): vivían solo en el localStorage de cada dispositivo. Ahora se guardan como
+   [{cat, kws}] y se convierten de vuelta al leer. */
+const reglasAFirestore = R => ({...R, palabrasClave:(R.palabrasClave||[]).map(([cat,kws])=>({cat, kws}))});
+const reglasDesdeFirestore = R => R && ({...R, palabrasClave:(R.palabrasClave||[]).map(x=>Array.isArray(x)?x:[x.cat, x.kws||[]])});
 async function guardarConfig(){
   // Nunca se sube una configuración que no se leyó de Firestore: pisaría tus categorías y reglas.
-  if (!configFiable){ console.warn('guardarConfig omitido: la configuración no se pudo leer de la nube'); return; }
-  try {
-    await Promise.all([
-      FS.doc('config/categorias').set({v:CATS}),
-      FS.doc('config/reglas').set({v:REGLAS}),
-      FS.doc('config/meta').set({v:META})
-    ]);
-  } catch(e){
+  if (!configFiable){ console.warn('guardarConfig omitido: la configuración no se pudo leer de la nube'); return false; }
+  // cada documento por separado: si uno falla (incluso de forma síncrona) los demás se guardan igual
+  const docs = [['config/categorias',{v:CATS}], ['config/reglas',{v:reglasAFirestore(REGLAS)}], ['config/meta',{v:META}]];
+  const res = await Promise.allSettled(docs.map(([path,data])=>{ try { return FS.doc(path).set(data); } catch(e){ return Promise.reject(e); } }));
+  const fallo = res.find(r=>r.status==='rejected');
+  if (!fallo) return true;
+  {
+    const e = fallo.reason;
     console.error('guardarConfig: fallo escribiendo en Firestore', e);
     // si el navegador se cree online y aun así falla, no es un simple "estoy offline":
     // puede ser una regla de Firestore rechazando la escritura o un documento demasiado
     // grande (p.ej. REGLAS.comercios acercándose al límite de 1MB por documento)
-    if (navigator.onLine) bannerSync('No se ha podido guardar en la nube. Tus cambios quedan solo en este dispositivo — revisa la consola o vuelve a intentarlo.');
+    bannerSync('No se ha podido guardar la configuración en la nube ('+(e.code||e.message)+').');
+    return false;
   }
 }
 
@@ -2602,9 +2624,10 @@ async function restaurarBackup(files){
     MOVS = data.movimientos.map(m=>({...m, ym:m.fecha.slice(0,7)}));
     reindexMovs(); invalidarDatos();
     CATS = data.categorias; REGLAS = data.reglas; META = data.meta || META;
-    configFiable = true;                                // la copia trae una configuración completa
+    configFiable = true; ERROR_CONFIG = '';             // la copia trae una configuración completa
     nuevaEpoca();                                       // los demás dispositivos vaciarán su caché
-    await guardarConfig();
+    if (!(await guardarConfig())) throw new Error('no se pudo guardar la configuración en la nube');
+    for (const k of Object.values(LS)) localStorage.removeItem(k);
     await dbPutAll(MOVS);
     bannerSync('');
   }catch(err){ bannerSync(''); alert('No se pudo restaurar: '+err.message); }
