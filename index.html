@@ -16,7 +16,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<script>/* tema antes de pintar nada, para que no parpadee */(function(){try{var t=localStorage.getItem('eco.tema')||'auto';var o=t==='oscuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.tema=o?'oscuro':'claro';}catch(e){}})();</script>
+<script>/* tema antes de pintar nada, para que no parpadee */(function(){try{var t=localStorage.getItem('eco.tema')||'auto';var o=t==='oscuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.tema=o?'oscuro':'claro';}catch(e){}
+setTimeout(function(){var b=document.body;if(b&&b.classList.contains('arrancando')){b.classList.remove('arrancando');var l=document.getElementById('login');if(l)l.style.display='flex';var e=document.getElementById('lg-err');if(e&&!window.firebase)e.textContent='No se ha podido cargar la app. Revisa tu conexión y vuelve a cargar la página.';}},8000);})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- SheetJS y Chart.js ya no se cargan al arrancar: se piden con cargarLib() al entrar en Importar,
@@ -51,7 +52,6 @@
   --sombra:none; --sombra-alta:0 12px 32px rgba(0,0,0,.5);
   --velo:rgba(5,7,12,.62); --nav-bg:rgba(28,32,48,.94); --grid:rgba(255,255,255,.08);
   --g1:#8592FF; --g2:#43C08C; --g3:#F29159; --g4:#5AA8E8; --g5:#E8BD3E; --g6:#E07AB8; --g7:#A08BFF; --g8:#959EB3; --g9:#94C25A; --g10:#C9A27E;
-}
 }
 *{box-sizing:border-box} html,body{margin:0;padding:0}
 [hidden]{display:none!important}
@@ -319,17 +319,71 @@ nav{background:var(--nav-bg)} nav button{font-size:11px}
   #toast{bottom:28px}
 }
 @keyframes aparecer{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* botones en oscuro: texto oscuro sobre el índigo claro (el blanco no llegaba al contraste mínimo) */
+[data-tema=oscuro] .btn:not(.sec):not(.peligro){color:#141722}
+
+/* ---- acceso ---- */
+#arranque{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);z-index:50}
+body.arrancando #arranque{display:flex}
+#arranque .logo-app{width:64px;height:64px;color:var(--heroe)}
+#arranque .logo-app svg{width:100%;height:100%}
+body.arrancando #login{display:none!important}
+/* sin sesión no hay navegación ni avisos de la app: era lo que se solapaba con el acceso en escritorio */
+body:not(.con-sesion) nav, body:not(.con-sesion) #toast{display:none!important}
+#login{min-height:100vh;min-height:100dvh;display:none;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg)}
+#login .acceso{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sombra-alta)}
+#login .acceso-marca{background:var(--heroe);color:#fff;padding:28px 26px 26px}
+#login .acceso-marca .logo-app{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+#login .acceso-marca .logo-app svg{width:38px;height:38px}
+#login .acceso-marca h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:28px;line-height:1.1;margin:0;letter-spacing:-0.01em;display:block}
+#login .acceso-marca p{margin:8px 0 0;color:rgba(255,255,255,.82);font-size:15px}
+#login .acceso-form{padding:24px 26px 20px}
+#login .acceso-form h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:20px;margin:0 0 16px}
+#login label{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:6px}
+#login input{background:var(--bg);color:var(--ink)}
+#login input:focus{border-color:var(--marca)}
+#login .pass-wrap{position:relative}
+#login .pass-wrap input{padding-right:92px}
+#login .ver-pass{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--marca);font:inherit;font-size:14px;font-weight:600;padding:8px 10px;cursor:pointer;border-radius:8px}
+#login .btn{margin-top:8px;font-size:15px}
+#login .btn:disabled{opacity:.6}
+#login .err{margin-top:12px;min-height:0}
+#login .err:empty{display:none}
+#login .enlace-sec{display:block;background:none;border:none;color:var(--marca);font:inherit;font-size:14px;padding:10px 0 2px;margin:4px auto 0;cursor:pointer}
+#login .aviso-acceso{display:none;background:var(--plan-bg);color:var(--plan-t);border-radius:12px;padding:10px 12px;font-size:14px;margin:-4px 0 14px}
+#login .aviso-acceso.visible{display:block}
+#login .aviso-acceso.ok{background:var(--ingreso-bg);color:var(--ingreso-t)}
+@media (min-width:1024px){
+  #login .acceso{max-width:880px;display:grid;grid-template-columns:1fr 1fr}
+  #login .acceso-marca{padding:44px 40px;display:flex;flex-direction:column;justify-content:flex-end;min-height:460px}
+  #login .acceso-marca h1{font-size:38px}
+  #login .acceso-form{padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+}
 </style>
 </head>
-<body>
+<body class="arrancando">
+<!-- mientras Firebase comprueba si ya hay sesión: solo el logo, para no enseñar el acceso de pasada -->
+<div id="arranque" aria-hidden="true"><div class="logo-app"><svg viewBox="20 20 60 60" aria-hidden="true"><path d="M28 46 L50 28 L72 46 V72 H28 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><text x="50" y="66" font-size="26" font-family="Georgia,serif" fill="currentColor" text-anchor="middle" font-weight="bold">€</text></svg></div></div>
 <div id="login">
-  <div class="box">
-    <h1>Economía de casa</h1>
-    <p>Introduce tu correo y contraseña para acceder.</p>
-    <div class="campo"><label for="lg-mail">Correo</label><input type="email" id="lg-mail" autocomplete="username"></div>
-    <div class="campo"><label for="lg-pass">Contraseña</label><input type="password" id="lg-pass" autocomplete="current-password"></div>
-    <button class="btn" id="lg-btn" onclick="hacerLogin()">Entrar</button>
-    <div class="err" id="lg-err"></div>
+  <div class="acceso">
+    <div class="acceso-marca">
+      <div class="logo-app"><svg viewBox="20 20 60 60" aria-hidden="true"><path d="M28 46 L50 28 L72 46 V72 H28 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><text x="50" y="66" font-size="26" font-family="Georgia,serif" fill="currentColor" text-anchor="middle" font-weight="bold">€</text></svg></div>
+      <h1>Economía de casa</h1>
+      <p>Gastos, ahorro y saldo de casa, al día.</p>
+    </div>
+    <form class="acceso-form" id="lg-form" onsubmit="event.preventDefault();hacerLogin()" novalidate>
+      <h2>Entrar</h2>
+      <div class="aviso-acceso" id="lg-aviso" role="status"></div>
+      <div class="campo"><label for="lg-mail">Correo</label>
+        <input type="email" id="lg-mail" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required></div>
+      <div class="campo"><label for="lg-pass">Contraseña</label>
+        <div class="pass-wrap"><input type="password" id="lg-pass" autocomplete="current-password" required>
+          <button type="button" class="ver-pass" id="lg-ver" aria-controls="lg-pass" aria-pressed="false" onclick="verPass()">Mostrar</button></div></div>
+      <button class="btn" id="lg-btn" type="submit">Entrar</button>
+      <div class="err" id="lg-err" role="alert"></div>
+      <button type="button" class="enlace-sec" onclick="recuperarPass()">¿Has olvidado la contraseña?</button>
+    </form>
   </div>
 </div>
 <div id="sync" role="status" aria-live="polite"></div>
@@ -3314,26 +3368,50 @@ async function guardarHoja(id){
 
 
 /* ============ LOGIN Y ARRANQUE ============ */
+const MSG_AUTH = {
+  'auth/invalid-email':'Ese correo no tiene un formato válido.',
+  'auth/missing-email':'Escribe tu correo.',
+  'auth/missing-password':'Escribe tu contraseña.',
+  'auth/invalid-credential':'Correo o contraseña incorrectos.',
+  'auth/wrong-password':'Correo o contraseña incorrectos.',
+  'auth/user-not-found':'Correo o contraseña incorrectos.',
+  'auth/user-disabled':'Esta cuenta está desactivada.',
+  'auth/too-many-requests':'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
+  'auth/network-request-failed':'Sin conexión. Revisa tu red y vuelve a probar.'
+};
+function avisoAcceso(txt, ok=false){
+  const a = document.getElementById('lg-aviso'); if (!a) return;
+  a.textContent = txt||''; a.classList.toggle('visible', !!txt); a.classList.toggle('ok', ok);
+}
+function verPass(){
+  const i = document.getElementById('lg-pass'), b = document.getElementById('lg-ver');
+  const ver = i.type==='password'; i.type = ver ? 'text' : 'password';
+  b.textContent = ver ? 'Ocultar' : 'Mostrar'; b.setAttribute('aria-pressed', ver); i.focus();
+}
+async function recuperarPass(){
+  const mail = document.getElementById('lg-mail').value.trim();
+  const err = document.getElementById('lg-err'); err.textContent = '';
+  if (!mail){ err.textContent = 'Escribe tu correo arriba y vuelve a pulsar «¿Has olvidado la contraseña?».'; document.getElementById('lg-mail').focus(); return; }
+  try {
+    await AUTH.sendPasswordResetEmail(mail);
+    avisoAcceso('Si ese correo tiene cuenta, te llegará un enlace para crear una contraseña nueva. Mira también en spam.', true);
+  } catch(e){ err.textContent = MSG_AUTH[e.code] || ('No se pudo enviar el correo ('+e.code+').'); }
+}
 async function hacerLogin(){
   const mail = document.getElementById('lg-mail').value.trim();
   const pass = document.getElementById('lg-pass').value;
   const err = document.getElementById('lg-err');
   const btn = document.getElementById('lg-btn');
-  err.textContent=''; btn.disabled=true; btn.textContent='Entrando…';
+  err.textContent=''; avisoAcceso('');
+  if (!mail || !pass){ err.textContent = !mail ? 'Escribe tu correo.' : 'Escribe tu contraseña.'; document.getElementById(!mail?'lg-mail':'lg-pass').focus(); return; }
+  btn.disabled=true; btn.textContent='Entrando…';
   try {
     await AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     await AUTH.signInWithEmailAndPassword(mail, pass);
     // el observador onAuthStateChanged se encarga del resto
   } catch(e){
-    const msg = {
-      'auth/invalid-email':'Correo no válido.',
-      'auth/invalid-credential':'Correo o contraseña incorrectos.',
-      'auth/wrong-password':'Correo o contraseña incorrectos.',
-      'auth/user-not-found':'Correo o contraseña incorrectos.',
-      'auth/too-many-requests':'Demasiados intentos. Espera un momento.',
-      'auth/network-request-failed':'Sin conexión. Revisa tu red.'
-    }[e.code] || ('No se pudo entrar ('+e.code+').');
-    err.textContent = msg;
+    err.textContent = MSG_AUTH[e.code] || ('No se pudo entrar ('+e.code+').');
+    if (['auth/invalid-credential','auth/wrong-password'].includes(e.code)){ const p=document.getElementById('lg-pass'); p.select(); }
   } finally { btn.disabled=false; btn.textContent='Entrar'; }
 }
 /* Salir = este dispositivo deja de guardar tus datos: se vacía la caché de Firestore y las claves
@@ -3366,8 +3444,8 @@ async function comprobarCaducidadSesion(){
   if (sesionCaducada()){
     sesionCaducando = true;
     localStorage.removeItem(LS_ACTIVIDAD);
+    try { sessionStorage.setItem('eco.caducada','1'); } catch(e){}
     await AUTH.signOut();
-    alert('Tu sesión ha caducado por inactividad. Vuelve a entrar con tu usuario y contraseña.');
     location.reload();
   }
 }
@@ -3375,7 +3453,14 @@ async function comprobarCaducidadSesion(){
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') comprobarCaducidadSesion(); });
 setInterval(comprobarCaducidadSesion, 60*1000);
 
-function mostrarLogin(){ document.getElementById('login').style.display='flex'; document.getElementById('app').style.display='none'; }
+function mostrarLogin(){
+  document.body.classList.remove('arrancando','con-sesion');
+  document.getElementById('login').style.display='flex';
+  document.getElementById('app').style.display='none';
+  let caducada = false; try { caducada = sessionStorage.getItem('eco.caducada')==='1'; sessionStorage.removeItem('eco.caducada'); } catch(e){}
+  if (caducada) avisoAcceso('Tu sesión se cerró tras una hora sin usar la app. Vuelve a entrar.');
+  if (MQ_ESCRITORIO.matches) setTimeout(()=>document.getElementById('lg-mail').focus(), 50);  // en móvil no se abre el teclado solo
+}
 // saludo amable con el nombre antes de la @ y emoji según la hora
 function saludoTexto(email){
   const nombre = (email||'').split('@')[0].split(/[._-]/)[0];
@@ -3392,11 +3477,13 @@ AUTH.onAuthStateChanged(async user => {
   // a dispararse con user=null y aparecerá la pantalla de login.
   if (sesionCaducada()){
     localStorage.removeItem(LS_ACTIVIDAD);
+    try { sessionStorage.setItem('eco.caducada','1'); } catch(e){}
     await AUTH.signOut();
     return;
   }
   UID = user.uid;
   marcarActividad();
+  document.body.classList.remove('arrancando'); document.body.classList.add('con-sesion');
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('topbar').innerHTML =
@@ -3423,8 +3510,7 @@ AUTH.onAuthStateChanged(async user => {
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){
   window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker no registrado:', e.message)));
 }
-// permite entrar con Enter desde la contraseña
-document.addEventListener('keydown', e=>{ if(e.key==='Enter' && document.getElementById('login').style.display!=='none') hacerLogin(); });
+
 </script>
 </body>
 </html>
