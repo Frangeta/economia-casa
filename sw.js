@@ -1,11 +1,19 @@
 /* Service worker de Economía de casa.
    - La página (index.html) se pide SIEMPRE a la red primero y sin caché HTTP, para que una versión
      nueva se vea en cuanto la subes. Solo si no hay red se sirve la última copia guardada.
-   - Librerías de CDN (versionadas), fuentes e iconos: caché primero; cambian solo con la URL.
+   - Librerías propias (vendor/), fuentes (fonts/), iconos y SheetJS: caché primero; cambian con
+     la versión de este fichero o con la URL.
    - Firestore y Firebase Auth no pasan por aquí: tienen su propia caché offline. */
-const VERSION = 'eco-2026-12-14';
-const ESTATICOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
-const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/|cdn\.sheetjs\.com\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
+const VERSION = 'eco-2026-12-14-b';
+const ESTATICOS = [
+  './', './index.html', './manifest.webmanifest',
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './vendor/firebase-app-compat.js', './vendor/firebase-app-check-compat.js',
+  './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js', './vendor/chart.umd.js',
+  './fonts/inter-400.woff2', './fonts/inter-500.woff2', './fonts/inter-600.woff2',
+  './fonts/fraunces-500.woff2', './fonts/fraunces-600.woff2'
+];
+const CDN = /^https:\/\/cdn\.sheetjs\.com\//;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ESTATICOS)).then(() => self.skipWaiting()));
